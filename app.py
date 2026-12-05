@@ -216,110 +216,188 @@ PROFILE_LABELS = {
 }
 
 if "language" not in st.session_state: st.session_state.language = "en"
+if "language_control" not in st.session_state: st.session_state.language_control = st.session_state.language
 if "page" not in st.session_state: st.session_state.page = "input"
 if "assessment" not in st.session_state: st.session_state.assessment = None
+if "pending_values" not in st.session_state: st.session_state.pending_values = None
 if "analysis_error" not in st.session_state: st.session_state.analysis_error = False
 if "profile_choice" not in st.session_state: st.session_state.profile_choice = "manual"
-if "last_profile" not in st.session_state: st.session_state.last_profile = "manual"
-for feature, key, low, high, step, unit in FEATURES_UI:
+if "countup_enabled" not in st.session_state: st.session_state.countup_enabled = False
+if "loading_started" not in st.session_state: st.session_state.loading_started = 0.0
+if "recommendation_view" not in st.session_state: st.session_state.recommendation_view = False
+for feature, key, minimum, maximum, step, unit in FEATURES_UI:
     if key not in st.session_state:
-        st.session_state[key] = EXAMPLES["manual"][feature]
+        st.session_state[key] = minimum
+    if f"num_{key}" not in st.session_state:
+        st.session_state[f"num_{key}"] = st.session_state[key]
+    if f"touched_{key}" not in st.session_state:
+        st.session_state[f"touched_{key}"] = False
 for key in ("skin_missing","insulin_missing"):
     if key not in st.session_state: st.session_state[key] = False
-for feature, key, low, high, step, unit in FEATURES_UI:
-    if f"touched_{key}" not in st.session_state: st.session_state[f"touched_{key}"] = False
 
 def mark_field_touched(key):
+    st.session_state[f"touched_{key}"] = True
+    st.session_state[f"num_{key}"] = st.session_state[key]
+
+def number_changed(key):
+    st.session_state[key] = st.session_state[f"num_{key}"]
     st.session_state[f"touched_{key}"] = True
 
 def apply_profile():
     selected = st.session_state.profile_choice
     if selected == "manual":
         return
-    for feature, key, low, high, step, unit in FEATURES_UI:
-        st.session_state[key] = EXAMPLES[selected][feature]
-    st.session_state[f"touched_{key}"] = True
+    for feature, key, minimum, maximum, step, unit in FEATURES_UI:
+        value = EXAMPLES[selected][feature]
+        st.session_state[key] = value
+        st.session_state[f"num_{key}"] = value
+        st.session_state[f"touched_{key}"] = True
     st.session_state.skin_missing = False
     st.session_state.insulin_missing = False
 
-language_options = ["en","ar"]
+def language_changed():
+    st.session_state.language = st.session_state.language_control
+
+def set_page(page):
+    st.session_state.page = page
+    st.session_state.recommendation_view = page == "recommendations"
+
+def current_values():
+    values = {}
+    for feature, key, minimum, maximum, step, unit in FEATURES_UI:
+        values[feature] = (
+            None if (key == "skin" and st.session_state.skin_missing)
+            or (key == "insulin" and st.session_state.insulin_missing)
+            else st.session_state[key]
+        )
+    return values
+
+def find_band_boundary(left_band, right_band):
+    low, high = 0.0, 1.0
+    for _ in range(52):
+        middle = (low + high) / 2
+        if risk_band(middle)[0] == left_band:
+            low = middle
+        else:
+            high = middle
+    return high * 100
+
+def start_analysis(values):
+    st.session_state.pending_values = values
+    st.session_state.loading_started = time.monotonic()
+    st.session_state.analysis_error = False
+    st.session_state.page = "loading"
+    st.rerun()
+
+lang = st.session_state.language
+t = T[lang]
+rtl = lang == "ar"
+st.markdown('<div class="hl-top">', unsafe_allow_html=True)
 top_left, top_right = st.columns([4,1], vertical_alignment="center")
 with top_left:
     st.markdown('<div class="hl-brand"><i class="hl-dot"></i>Diabetes Risk Analysis</div>', unsafe_allow_html=True)
 with top_right:
     if hasattr(st, "segmented_control"):
-        st.session_state.language = st.segmented_control(
-            "Language / اللغة", language_options, default=st.session_state.language,
-            format_func=lambda x: "EN" if x=="en" else "عربي", key="language_control",
-            label_visibility="collapsed",
+        st.segmented_control(
+            "Language / اللغة", ["en","ar"], key="language_control",
+            format_func=lambda x: "EN" if x == "en" else "عربي",
+            on_change=language_changed, label_visibility="collapsed",
         )
     else:
-        st.session_state.language = st.radio(
-            "Language / اللغة", language_options, horizontal=True,
-            index=language_options.index(st.session_state.language),
-            format_func=lambda x: "EN" if x=="en" else "عربي", label_visibility="collapsed",
+        st.radio(
+            "Language / اللغة", ["en","ar"], key="language_control",
+            format_func=lambda x: "EN" if x == "en" else "عربي",
+            on_change=language_changed, horizontal=True, label_visibility="collapsed",
         )
+st.markdown('</div>', unsafe_allow_html=True)
 lang = st.session_state.language
 t = T[lang]
 rtl = lang == "ar"
 
-step_active = "results" if st.session_state.page == "results" else "input"
-st.markdown(
-    f'<div dir="{"rtl" if rtl else "ltr"}" class="hl-step"><span class="{"active" if step_active=="input" else ""}">{t["step_one"]}</span><span class="{"active" if step_active=="results" else ""}">{t["step_two"]}</span></div>',
-    unsafe_allow_html=True,
-)
+is_results_step = st.session_state.page in ("loading","results","recommendations","error")
+step_cols = st.columns(2)
+with step_cols[0]:
+    if st.button(t["step_one"], key="step_to_input", use_container_width=True,
+                 type="secondary" if not is_results_step else "secondary"):
+        set_page("input")
+        st.rerun()
+with step_cols[1]:
+    if st.button(t["step_two"], key="step_to_results", use_container_width=True,
+                 type="primary" if is_results_step else "secondary",
+                 disabled=st.session_state.assessment is None):
+        set_page("results")
+        st.rerun()
 
 @st.cache_resource(show_spinner=False)
 def get_bundle():
     return train_and_evaluate(DATA_PATH)
 
+def render_disclaimer():
+    st.markdown(
+        f'<div class="hl-disclaimer" dir="{"rtl" if rtl else "ltr"}"><b>{t["not_diagnosis"]}</b> {t["disclaimer_text"]}</div>',
+        unsafe_allow_html=True,
+    )
+
+def render_skeleton():
+    st.markdown(
+        '<div class="hl-result" style="height:508px;display:flex;flex-direction:column;justify-content:center">'
+        '<div class="hl-skeleton" style="width:220px;height:20px"></div>'
+        '<div class="hl-spinner"></div>'
+        f'<div style="text-align:center;color:var(--t2);font-size:17px;font-weight:500">{t["loading"]}</div>'
+        '<div class="hl-skeleton" style="height:132px;width:78%;margin:30px 0"></div>'
+        '<div class="hl-skeleton" style="height:36px;width:180px"></div>'
+        '<div class="hl-skeleton" style="height:12px;width:100%;margin-top:30px"></div></div>',
+        unsafe_allow_html=True,
+    )
+    sk1,sk2=st.columns(2)
+    for col in (sk1,sk2):
+        with col:
+            st.markdown('<div class="hl-skeleton" style="height:150px;margin-top:16px"></div>',unsafe_allow_html=True)
+            st.markdown('<div class="hl-skeleton" style="height:150px;margin-top:16px"></div>',unsafe_allow_html=True)
+    st.markdown('<div class="hl-skeleton" style="height:100px;margin-top:16px"></div>',unsafe_allow_html=True)
+
 def show_error():
     st.markdown(
-        f'<div class="hl-card" style="max-width:640px;margin:50px auto;padding:48px;text-align:center">'
-        f'<div style="width:72px;height:72px;border-radius:50%;background:var(--neu-bg);color:var(--neu-t);font-size:40px;font-weight:700;margin:0 auto 20px">!</div>'
-        f'<h2 style="font-size:30px">{t["error_title"]}</h2><p>{t["error_body"]}</p></div>',
+        f'<div class="hl-error" dir="{"rtl" if rtl else "ltr"}"><div class="hl-error-icon">!</div>'
+        f'<h2>{t["error_title"]}</h2><p style="font-size:17px;line-height:26px">{t["error_body"]}</p></div>',
         unsafe_allow_html=True,
     )
     c1,c2=st.columns(2)
     with c1:
         if st.button(t["try_again"],type="primary",use_container_width=True):
-            st.session_state.analysis_error=False
-            st.session_state.page="input"
-            st.rerun()
+            start_analysis(st.session_state.pending_values or current_values())
     with c2:
         if st.button(t["edit_answers"],type="secondary",use_container_width=True):
             st.session_state.analysis_error=False
             st.session_state.page="input"
             st.rerun()
 
-try:
-    bundle = get_bundle()
-except Exception:
-    bundle = None
-    st.session_state.analysis_error = True
-    st.session_state.page = "error"
-
 if st.session_state.page == "input":
-    st.markdown(f'<div dir="{"rtl" if rtl else "ltr"}"><h1>{t["title"]}</h1><p class="hl-sub">{t["intro"]}</p></div>', unsafe_allow_html=True)
+    st.markdown(f'<div dir="{"rtl" if rtl else "ltr"}"><h1>{t["title"]}</h1><p class="hl-sub">{t["intro"]}</p></div>',unsafe_allow_html=True)
     profile_order=["manual","low","moderate","high"]
+    st.markdown(f'<div style="font-size:15px;font-weight:600;color:var(--t2);margin:10px 0 8px">{t["demo"]}</div>',unsafe_allow_html=True)
     if hasattr(st,"segmented_control"):
         st.segmented_control(
-            t["demo"], profile_order, default=st.session_state.profile_choice,
-            format_func=lambda x: PROFILE_LABELS[lang][x], key="profile_choice",
-            on_change=apply_profile, label_visibility="visible",
+            t["demo"], profile_order, key="profile_choice",
+            format_func=lambda x: PROFILE_LABELS[lang][x],
+            on_change=apply_profile, label_visibility="collapsed",
         )
     else:
-        st.selectbox(t["demo"],profile_order,index=profile_order.index(st.session_state.profile_choice),
-            format_func=lambda x: PROFILE_LABELS[lang][x],key="profile_choice",on_change=apply_profile)
+        st.radio(t["demo"],profile_order,key="profile_choice",
+            format_func=lambda x: PROFILE_LABELS[lang][x],
+            on_change=apply_profile,horizontal=True,label_visibility="collapsed")
     columns = st.columns(4)
+    entered = 0
+    invalid_keys = []
     for i,(feature,key,minimum,maximum,step,unit) in enumerate(FEATURES_UI):
         with columns[i%4]:
             with st.container(border=True):
-                st.markdown(f'<div class="hl-field-label">{FIELD_LABEL[lang][feature]}</div>',unsafe_allow_html=True)
-                missing = key in ("skin","insulin") and st.checkbox(
-                    t["unknown"],key="skin_missing" if key=="skin" else "insulin_missing",
-                    help=t["unknown_help"],
+                missing = key in ("skin","insulin") and (
+                    st.toggle(t["unknown"],key="skin_missing" if key=="skin" else "insulin_missing")
+                    if hasattr(st,"toggle") else
+                    st.checkbox(t["unknown"],key="skin_missing" if key=="skin" else "insulin_missing")
                 )
+                st.markdown(f'<div class="hl-field-label">{FIELD_LABEL[lang][feature]}</div>',unsafe_allow_html=True)
                 if missing:
                     st.markdown(f'<div class="hl-value" style="font-size:21px;color:var(--t3)">{t["not_available"]}</div>',unsafe_allow_html=True)
                 elif not st.session_state[f"touched_{key}"]:
@@ -327,61 +405,111 @@ if st.session_state.page == "input":
                 else:
                     value=st.session_state[key]
                     shown=f"{value:g}" if isinstance(value,float) else str(value)
-                    st.markdown(f'<div class="hl-value"><span class="num">{shown}</span> <span class="hl-unit">{unit}</span></div>',unsafe_allow_html=True)
+                    st.markdown(f'<div class="hl-value"><span class="num">{shown}</span><span class="hl-unit">{unit}</span></div>',unsafe_allow_html=True)
+                    st.number_input(
+                        FIELD_LABEL[lang][feature],min_value=minimum,max_value=maximum,
+                        step=step,key=f"num_{key}",on_change=number_changed,args=(key,),
+                        label_visibility="collapsed",
+                    )
                 st.slider(
                     FIELD_LABEL[lang][feature],min_value=minimum,max_value=maximum,
                     value=st.session_state[key],step=step,key=key,
                     disabled=bool(missing),label_visibility="collapsed",
                     on_change=mark_field_touched,args=(key,),
                 )
-    entered=sum(
-        bool(st.session_state[f"touched_{key}"])
-        or (key=="skin" and st.session_state.skin_missing)
-        or (key=="insulin" and st.session_state.insulin_missing)
-        for feature,key,minimum,maximum,step,unit in FEATURES_UI
-    )
-    ready=entered==8
-    status_text=f"{entered} of 8 {t['ready']}" if ready else f"{entered} of 8 {t['entered']}"
-    st.markdown(
-        f'<div style="display:flex;align-items:center;justify-content:space-between;gap:18px;margin:22px 0 8px">'
-        f'<span style="font-size:13px;color:var(--low-t);font-weight:650">{status_text}</span>'
-        f'<div style="flex:1;max-width:260px;height:4px;border-radius:9px;background:var(--fill);overflow:hidden"><div style="width:100%;height:4px;background:var(--low)"></div></div></div>',
-        unsafe_allow_html=True,
-    )
+                entered_now = bool(st.session_state[f"touched_{key}"]) or bool(missing)
+                if entered_now: entered += 1
+                value = st.session_state[key]
+                if not missing and (value < minimum or value > maximum):
+                    invalid_keys.append(key)
+                    st.markdown(f'<div style="color:var(--high-t);font-size:12.5px;font-weight:600">! {minimum:g}–{maximum:g}</div>',unsafe_allow_html=True)
+                else:
+                    st.markdown(
+                        f'<div style="display:flex;justify-content:space-between;color:var(--t3);font-size:12px"><span>{minimum:g}</span><span>{maximum:g}</span></div>',
+                        unsafe_allow_html=True,
+                    )
+    ready = entered == 8 and not invalid_keys
+    status_text = f"{entered} of 8 {t['ready']}" if ready else f"{entered} of 8 {t['entered']}"
+    progress_class = "ready" if ready else ""
+    progress = entered / 8 * 100
+    with st.container():
+        st.markdown('<div class="hl-bottom-marker"></div>',unsafe_allow_html=True)
+        profile_col,status_col,button_col = st.columns([2.2,1,1.5],vertical_alignment="center")
+        with profile_col:
+            st.markdown(f'<div class="status-label">{t["demo"]}</div>',unsafe_allow_html=True)
+            st.caption(PROFILE_LABELS[lang][st.session_state.profile_choice])
+        with status_col:
+            st.markdown(
+                f'<div class="hl-status">{status_text}</div><div class="hl-progress {progress_class}"><span style="width:{progress}%"></span></div>',
+                unsafe_allow_html=True,
+            )
+        with button_col:
+            analyze_clicked = st.button(t["analyze"],type="primary",use_container_width=True,
+                                        disabled=(not ready))
+    if analyze_clicked:
+        start_analysis(current_values())
     st.caption(t["data_note"])
-    if st.button(t["analyze"],type="primary",use_container_width=True,disabled=(bundle is None or not ready)):
-        values={}
-        for feature,key,minimum,maximum,step,unit in FEATURES_UI:
-            values[feature] = None if (key=="skin" and st.session_state.skin_missing) or (key=="insulin" and st.session_state.insulin_missing) else st.session_state[key]
-        placeholder=st.empty()
-        placeholder.markdown(
-            f'<div class="hl-result"><div class="hl-skeleton" style="width:220px;height:20px"></div>'
-            f'<div class="hl-spinner"></div><div style="text-align:center;color:var(--t2);font-weight:600">{t["loading"]}</div>'
-            f'<div class="hl-skeleton" style="height:132px;width:78%;margin:30px 0"></div>'
-            f'<div class="hl-skeleton" style="height:150px;margin-top:20px"></div></div>',
-            unsafe_allow_html=True,
-        )
-        started=time.monotonic()
-        try:
-            probability=predict_probability(bundle,values)
-            band,_=risk_band(probability)
-            elapsed=time.monotonic()-started
-            if elapsed<.6: time.sleep(.6-elapsed)
-            placeholder.empty()
-            st.session_state.assessment={"values":values,"probability":probability,"band":band}
-            st.session_state.analysis_error=False
-            st.session_state.page="results"
-            st.rerun()
-        except Exception:
-            elapsed=time.monotonic()-started
-            if elapsed<.6: time.sleep(.6-elapsed)
-            placeholder.empty()
-            st.session_state.analysis_error=True
-            st.session_state.page="error"
-            st.rerun()
+
+elif st.session_state.page == "loading":
+    render_skeleton()
+    try:
+        bundle = get_bundle()
+        values = st.session_state.pending_values or current_values()
+        probability = predict_probability(bundle,values)
+        band,_ = risk_band(probability)
+        remaining = .6 - (time.monotonic() - st.session_state.loading_started)
+        if remaining > 0: time.sleep(remaining)
+        st.session_state.assessment = {"values":values,"probability":probability,"band":band}
+        st.session_state.analysis_error = False
+        st.session_state.countup_enabled = True
+        st.session_state.page = "results"
+    except Exception:
+        remaining = .6 - (time.monotonic() - st.session_state.loading_started)
+        if remaining > 0: time.sleep(remaining)
+        st.session_state.analysis_error = True
+        st.session_state.page = "error"
+    st.rerun()
 
 elif st.session_state.page == "error" or st.session_state.analysis_error:
     show_error()
+
+elif st.session_state.page == "recommendations":
+    result = st.session_state.assessment
+    if result is None:
+        st.session_state.page="input"
+        st.rerun()
+    band=result["band"]
+    probability=float(result["probability"])
+    pct=probability*100
+    band_class={"low":"lvl-low","moderate":"lvl-mod","high":"lvl-high"}[band]
+    active_zone={"low":"low","moderate":"mod","high":"high"}[band]
+    low_edge=find_band_boundary("low","moderate")
+    high_edge=find_band_boundary("moderate","high")
+    st.markdown(f'<div dir="{"rtl" if rtl else "ltr"}"><h1>{t["advice"]}</h1><p class="hl-sub">{t["subtitle"]}</p></div>',unsafe_allow_html=True)
+    st.markdown(
+        f'<div class="hl-card {band_class}" style="height:112px;padding:0 32px;display:flex;align-items:center;gap:22px">'
+        f'<div class="hl-prob" style="font-size:64px;line-height:1">{pct:.1f}%</div>'
+        f'<span class="hl-pill" style="opacity:1;animation:none">{t[band]}</span>'
+        f'<div class="hl-meter" style="position:relative;inset:auto;flex:1;margin:0;--p:{pct:.1f}%;--wlow:{low_edge}%;--wmod:{high_edge-low_edge}%;--whigh:{100-high_edge}%">'
+        f'<div class="hl-track"><div class="hl-zone low {"on" if active_zone=="low" else ""}" style="width:{low_edge}%"></div>'
+        f'<div class="hl-zone mod {"on" if active_zone=="moderate" else ""}" style="width:{high_edge-low_edge}%"></div>'
+        f'<div class="hl-zone high {"on" if active_zone=="high" else ""}" style="width:{100-high_edge}%"></div></div>'
+        f'<div class="hl-knob" style="left:{pct}%"></div></div></div>',
+        unsafe_allow_html=True,
+    )
+    items=recommendations(band,lang)
+    for i,item in enumerate(items):
+        st.markdown(
+            f'<div class="hl-rec-row" dir="{"rtl" if rtl else "ltr"}"><div class="hl-rec-num">{i+1}</div>'
+            f'<div style="flex:1"><div class="hl-rec-title">{item["title"]}</div><div class="hl-rec-body">{item["message"]}</div></div>'
+            f'<span class="hl-rec-tag">{t[band] if i==0 else t["advice"]}</span><span style="color:var(--t3)">›</span></div>',
+            unsafe_allow_html=True,
+        )
+    if st.button(t["back"],type="secondary",use_container_width=True):
+        st.session_state.page="results"
+        st.session_state.recommendation_view=False
+        st.rerun()
+    render_disclaimer()
 
 else:
     result=st.session_state.assessment
@@ -391,24 +519,34 @@ else:
     band=result["band"]
     probability=float(result["probability"])
     pct=probability*100
-    band_class={"low":"lvl-low","moderate":"lvl-mod","high":"lvl-high"}[band]
+    band_class={"low":"lvl-low","moderate":"mod","high":"high"}[band]
     active_zone={"low":"low","moderate":"mod","high":"high"}[band]
+    low_edge=find_band_boundary("low","moderate")
+    high_edge=find_band_boundary("moderate","high")
     st.markdown(f'<div dir="{"rtl" if rtl else "ltr"}"><h1>{t["results"]}</h1><p class="hl-sub">{t["subtitle"]}</p></div>',unsafe_allow_html=True)
     left,right=st.columns([1,1.05],gap="large")
     with left:
+        countup = st.session_state.countup_enabled
+        integer_part=int(pct)
+        decimal_part=int(round(pct*10))%10
+        number_html = (
+            f'<span class="hl-count" style="--target-int:{integer_part};--target-dec:{decimal_part}" data-final="{pct:.1f}%" aria-label="{pct:.1f}%">'
+            f'<span class="hl-final">{pct:.1f}%</span></span>' if countup else f'{pct:.1f}%'
+        )
         st.markdown(
             f'<div class="hl-result {band_class}" dir="{"rtl" if rtl else "ltr"}">'
             f'<div class="hl-eyebrow">{t["estimated"]}</div>'
-            f'<div class="hl-prob">{pct:.1f}%</div>'
+            f'<div class="hl-prob">{number_html}</div>'
             f'<div class="hl-pill">{t[band]}</div>'
             f'<p class="hl-sentence">{t[band+"_sentence"]}</p>'
-            f'<div class="hl-meter" style="--p:{pct:.1f}%"><div class="hl-track">'
-            f'<div class="hl-zone low {"on" if active_zone=="low" else ""}"></div>'
-            f'<div class="hl-zone mod {"on" if active_zone=="mod" else ""}"></div>'
-            f'<div class="hl-zone high {"on" if active_zone=="high" else ""}"></div>'
+            f'<div class="hl-meter" style="--p:{pct:.1f}%;--wlow:{low_edge}%;--wmod:{high_edge-low_edge}%;--whigh:{100-high_edge}%">'
+            f'<div class="hl-track">'
+            f'<div class="hl-zone low {"on" if active_zone=="low" else ""}" style="width:{low_edge}%"></div>'
+            f'<div class="hl-zone mod {"on" if active_zone=="moderate" else ""}" style="width:{high_edge-low_edge}%"></div>'
+            f'<div class="hl-zone high {"on" if active_zone=="high" else ""}" style="width:{100-high_edge}%"></div>'
             f'</div><div class="hl-knob"></div><div class="hl-zone-labels">'
             f'<span class="{"on" if active_zone=="low" else ""}">{t["low"]}</span>'
-            f'<span class="{"on" if active_zone=="mod" else ""}">{t["moderate"]}</span>'
+            f'<span class="{"on" if active_zone=="moderate" else ""}">{t["moderate"]}</span>'
             f'<span class="{"on" if active_zone=="high" else ""}">{t["high"]}</span>'
             f'</div><div class="hl-caption">{t["zone_caption"]}</div></div></div>',
             unsafe_allow_html=True,
@@ -420,28 +558,36 @@ else:
         for i,item in enumerate(items):
             with rec_cols[i%2]:
                 with st.container(border=True):
-                    st.markdown(f'<div class="hl-rec-title"><span style="color:var(--acc)">●</span> {item["title"]}</div><p class="hl-rec-body">{item["message"]}</p>',unsafe_allow_html=True)
-        st.markdown(f"### {t['inputs']}")
-        values=result["values"]
-        chips=[]
-        for feature in FEATURES:
-            value=values[feature]
-            shown=t["not_available"] if value is None else str(value)
-            chips.append(f'<span class="hl-chip">{FIELD_LABEL[lang][feature]} <b>{shown}</b></span>')
-        st.markdown('<div class="hl-inputs">'+''.join(chips)+'</div>',unsafe_allow_html=True)
-    st.markdown(
-        f'<div class="hl-disclaimer" dir="{"rtl" if rtl else "ltr"}"><b>{t["not_diagnosis"]}</b> {t["disclaimer_text"]}</div>',
-        unsafe_allow_html=True,
-    )
-    with st.expander(t["model"]):
-        st.write(f'**{t["selected"]}:** {bundle["model_name"]}')
-        metric_list=[("accuracy",t["accuracy"]),("precision",t["precision"]),("recall",t["recall"]),("f1",t["f1"]),("roc_auc",t["auc"])]
-        metric_cols=st.columns(5)
-        for col,(key,label) in zip(metric_cols,metric_list):
-            col.metric(label,f'{bundle["metrics"][key]*100:.1f}%')
-        for row in bundle["comparisons"]:
-            st.write(f'{row["model"]} — CV ROC-AUC: {row["cv_roc_auc"]:.3f}')
-    st.caption(t["data_note"])
+                    st.markdown(
+                        f'<div class="hl-rec-title"><span style="color:var(--acc)">●</span> {item["title"]}</div>'
+                        f'<p class="hl-rec-body">{item["message"]}</p>',
+                        unsafe_allow_html=True,
+                    )
+        if st.button(t["advice"],type="secondary",use_container_width=True):
+            st.session_state.page="recommendations"
+            st.session_state.recommendation_view=True
+            st.rerun()
+        with st.container(border=True):
+            st.markdown(f"**{t['inputs']}**")
+            values=result["values"]
+            chips=[]
+            for feature in FEATURES:
+                value=values[feature]
+                shown=t["not_available"] if value is None else str(value)
+                chips.append(f'<span class="hl-chip">{FIELD_LABEL[lang][feature]} <b>{shown}</b></span>')
+            st.markdown('<div class="hl-inputs">'+''.join(chips)+'</div>',unsafe_allow_html=True)
+        with st.expander(t["model"]):
+            bundle=get_bundle()
+            st.write(f'**{t["selected"]}:** {bundle["model_name"]}')
+            metric_list=[("accuracy",t["accuracy"]),("precision",t["precision"]),("recall",t["recall"]),("f1",t["f1"]),("roc_auc",t["auc"])]
+            metric_cols=st.columns(5)
+            for col,(key,label) in zip(metric_cols,metric_list):
+                col.metric(label,f'{bundle["metrics"][key]*100:.1f}%')
+            for row in bundle["comparisons"]:
+                st.write(f'{row["model"]} — CV ROC-AUC: {row["cv_roc_auc"]:.3f}')
+    render_disclaimer()
+    if st.session_state.countup_enabled:
+        st.session_state.countup_enabled=False
     if st.button(t["back"],type="secondary",use_container_width=True):
         st.session_state.page="input"
         st.rerun()
