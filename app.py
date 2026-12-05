@@ -28,7 +28,7 @@ T = {
 "unknown":"Measurement unavailable","demo":"Example profile","manual":"Manual entry","low_demo":"Low illustrative example","mid_demo":"Moderate illustrative example","high_demo":"High illustrative example",
 "analyze":"Analyze my information","back":"Edit information","estimated":"Model-estimated probability","low":"Low indicator","moderate":"Moderate indicator","high":"High indicator",
 "low_sentence":"The model found a lower likelihood of a positive diabetes label in its training dataset.","moderate_sentence":"The model found an intermediate likelihood. Reviewing the result with a healthcare professional may be helpful.","high_sentence":"The model found a higher likelihood. Arrange a medical review and appropriate confirmatory testing.",
-"advice":"Recommendations","model":"Model details","selected":"Selected model","metrics":"Held-out test metrics","accuracy":"Accuracy","precision":"Precision","recall":"Recall","f1":"F1 score","auc":"ROC-AUC",
+"advice":"Recommendations","model":"Model details","selected":"Selected model","metrics":"Held-out test metrics","accuracy":"Accuracy","precision":"الإحكام","recall":"الاستدعاء","f1":"درجة F1","auc":"المساحة تحت منحنى ROC",
 "disclaimer":"Important limitation","disclaimer_text":"This is an educational model, not a medical device or diagnosis. Its 768 training records are from women aged 21+ of Pima heritage. The percentage is calibrated to this limited dataset and is not a validated personal or future-onset probability for other populations. Confirm health concerns with a qualified healthcare professional.",
 "data_note":"The source dataset records 2-hour glucose tolerance measurements, not fasting glucose. Zero values for glucose, blood pressure, skinfold, insulin, and BMI are treated as missing and imputed during training.",
 "footer":"No entered health information is saved to a database by this app.","error":"The model could not be loaded. Check that data/diabetes.csv is included and dependencies are installed.","unknown_help":"Leave this measurement unavailable; the model will impute a training-set median.","inputs":"Inputs used for this estimate","not_available":"Not available"
@@ -43,7 +43,7 @@ T = {
 "advice":"نصائح وتوصيات","model":"تفاصيل النموذج","selected":"النموذج المختار","metrics":"مقاييس الاختبار المنفصل","accuracy":"الدقة","precision":"Precision","recall":"Recall","f1":"درجة F1","auc":"ROC-AUC",
 "disclaimer":"حدود مهمة للنموذج","disclaimer_text":"هذا نموذج تعليمي وليس جهازًا طبيًا أو تشخيصًا. تحتوي بيانات التدريب البالغ عددها 768 سجلًا على نساء من أصول بيما بعمر 21 عامًا فأكثر. النسبة مُعايرة لهذه البيانات المحدودة، ولا تمثل احتمالًا شخصيًا أو توقعًا مستقبليًا مثبتًا لباقي الفئات السكانية. ناقش أي مخاوف صحية مع مختص مؤهل.",
 "data_note":"تحتوي البيانات الأصلية على قياس الجلوكوز بعد ساعتين من اختبار تحمّل الجلوكوز، وليس سكر الصيام. تُعامل القيم الصفرية للجلوكوز والضغط وسُمك الجلد والإنسولين وBMI كقيم مفقودة ويُعوّض عنها أثناء التدريب.",
-"footer":"لا يحفظ التطبيق البيانات الصحية التي تدخلها في قاعدة بيانات.","error":"تعذر تحميل النموذج. تأكد من وجود data/diabetes.csv وتثبيت المكتبات المطلوبة.","unknown_help":"اترك القياس غير متوفر؛ سيعوّض النموذج عنه بوسيط بيانات التدريب.","inputs":"المدخلات المستخدمة في هذا التقدير","not_available":"غير متوفر"
+"footer":"لا يحفظ التطبيق البيانات الصحية التي تدخلها في قاعدة بيانات.","records":"سجلًا","train":"تدريب","heldout":"اختبار منفصل","comparison":"مقارنة النماذج","error":"تعذر تحميل النموذج. تأكد من وجود data/diabetes.csv وتثبيت المكتبات المطلوبة.","unknown_help":"اترك القياس غير متوفر؛ سيعوّض النموذج عنه بوسيط بيانات التدريب.","inputs":"المدخلات المستخدمة في هذا التقدير","not_available":"غير متوفر"
 }}
 
 if "language" not in st.session_state: st.session_state.language = "en"
@@ -119,18 +119,19 @@ else:
         st.markdown("**"+item["title"]+"**"); st.write(item["message"])
     st.markdown("### "+t["inputs"])
     values=result["values"]; cols=st.columns(2)
+    labels_ar={"Pregnancies":"عدد مرات الحمل","Glucose":"جلوكوز بعد ساعتين","BloodPressure":"ضغط الدم الانبساطي","SkinThickness":"سُمك ثنية الجلد","Insulin":"الإنسولين بعد ساعتين","BMI":"مؤشر كتلة الجسم","DiabetesPedigreeFunction":"مؤشر التاريخ العائلي","Age":"العمر"}
     for i,feature in enumerate(FEATURES):
       value=values[feature]
       shown=t["not_available"] if value is None else str(value)
-      cols[i%2].metric(FEATURE_LABELS[feature],shown)
+      cols[i%2].metric(labels_ar[feature] if language=="ar" else FEATURE_LABELS[feature],shown)
     st.markdown("### "+t["model"])
     st.write("**"+t["selected"]+":** "+bundle["model_name"])
-    st.caption(f'{bundle["rows"]} records · {bundle["train_rows"]} train / {bundle["test_rows"]} held-out test')
+    st.caption(f'{bundle["rows"]} {t["records"]} · {bundle["train_rows"]} {t["train"]} / {bundle["test_rows"]} {t["heldout"]}' if language=="ar" else f'{bundle["rows"]} records · {bundle["train_rows"]} train / {bundle["test_rows"]} held-out test')
     st.markdown("**"+t["metrics"]+"**")
     metric_list=[("accuracy",t["accuracy"]),("precision",t["precision"]),("recall",t["recall"]),("f1",t["f1"]),("roc_auc",t["auc"])]
     metric_cols=st.columns(5)
     for col,(key,label) in zip(metric_cols,metric_list): col.metric(label,f'{bundle["metrics"][key]*100:.1f}%')
-    with st.expander("Model comparison / مقارنة النماذج"):
+    with st.expander(t["comparison"] if language=="ar" else "Model comparison"):
       for row in bundle["comparisons"]: st.write(f'{row["model"]} — CV ROC-AUC: {row["cv_roc_auc"]:.3f}')
     st.warning(t["disclaimer_text"]); st.caption(t["data_note"])
     if st.button(t["back"],use_container_width=True): st.session_state.page="input"; st.rerun()
