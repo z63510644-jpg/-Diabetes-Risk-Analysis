@@ -47,7 +47,7 @@ p{color:var(--t2)}
 header{background:transparent!important}
 .hl-top{height:64px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--sep);margin-bottom:8px}
 .hl-brand{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:var(--t1)}
-[data-testid="stHorizontalBlock"]:has(.hl-brand){height:64px;align-items:center;border-bottom:1px solid var(--sep);margin-bottom:8px}
+[data-testid="stHorizontalBlock"]:has(.hl-brand){height:64px;align-items:center;border-bottom:1px solid var(--sep);margin-bottom:0}
 .hl-dot{width:12px;height:12px;border-radius:50%;background:var(--acc);display:inline-block}
 .hl-step{width:min(380px,100%);height:40px;margin:8px auto 20px;background:var(--fill);padding:3px;border-radius:20px;display:flex;gap:3px}
 .hl-step span{width:50%;height:34px;padding:8px 5px;border-radius:17px;text-align:center;font-size:14px;font-weight:600;line-height:18px;color:var(--t2)}
