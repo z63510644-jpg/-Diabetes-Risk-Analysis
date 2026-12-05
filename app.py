@@ -472,7 +472,11 @@ if st.session_state.page == "input":
                 if missing:
                     st.markdown(f'<div class="hl-value" style="font-size:21px;color:var(--t3)">{t["not_available"]}</div>',unsafe_allow_html=True)
                 elif not st.session_state[f"touched_{key}"]:
-                    st.markdown('<div class="hl-value" style="color:var(--ph)">–</div>',unsafe_allow_html=True)
+                    value_col,unit_col=st.columns([3,1],vertical_alignment="center")
+                    with value_col:
+                        st.markdown('<div class="hl-value" style="color:var(--ph)">–</div>',unsafe_allow_html=True)
+                    with unit_col:
+                        st.markdown(f'<div class="hl-unit">{unit}</div>',unsafe_allow_html=True)
                 else:
                     value_col,unit_col=st.columns([3,1],vertical_alignment="center")
                     with value_col:
