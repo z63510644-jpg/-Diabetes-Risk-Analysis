@@ -15,6 +15,11 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
+if hasattr(st, "html"):
+    st.html(CSS)
+else:
+    st.markdown(CSS, unsafe_allow_html=True)
+
 CSS = r"""
 <style>
 :root{
@@ -177,7 +182,6 @@ transition:transform 380ms var(--spring),filter 120ms,background 180ms;
 [data-testid="stVerticalBlockBorderWrapper"]:has(.hl-fill[style*="--i:5"]) [data-testid="stNumberInput"],[data-testid="stVerticalBlockBorderWrapper"]:has(.hl-fill[style*="--i:5"]) [data-testid="stSlider"] [role="slider"]{animation-delay:695ms}
 [data-testid="stVerticalBlockBorderWrapper"]:has(.hl-fill[style*="--i:6"]) [data-testid="stNumberInput"],[data-testid="stVerticalBlockBorderWrapper"]:has(.hl-fill[style*="--i:6"]) [data-testid="stSlider"] [role="slider"]{animation-delay:750ms}
 [data-testid="stVerticalBlockBorderWrapper"]:has(.hl-fill[style*="--i:7"]) [data-testid="stNumberInput"],[data-testid="stVerticalBlockBorderWrapper"]:has(.hl-fill[style*="--i:7"]) [data-testid="stSlider"] [role="slider"]{animation-delay:805ms}
-
 [data-testid="stSlider"] [data-baseweb="slider"]>div>div{transition:width 500ms var(--spring)}
 [data-testid="stSlider"]:has([aria-disabled="true"]){opacity:.4}
 [data-testid="stToggle"] button:focus-visible,[data-testid="stCheckbox"] input:focus-visible{outline:4px solid var(--ring);outline-offset:2px}
@@ -260,7 +264,6 @@ div.stButton>button,[data-testid="stBaseButton-primary"],[data-testid="stBaseBut
 }
 @keyframes hl-pulse{from{opacity:.45}to{opacity:1}}
 @keyframes hl-fade{from{opacity:0}to{opacity:1}}
-
 /* Health Light fidelity refinements */
 [data-testid="stVerticalBlockBorderWrapper"]{padding:22px 24px}
 .hl-field-label{font-size:15px;line-height:20px;font-weight:500;color:var(--t2)}
@@ -288,8 +291,6 @@ div.stButton>button,[data-testid="stBaseButton-primary"],[data-testid="stBaseBut
   .hl-result{min-height:508px;width:100%;box-sizing:border-box}
   .hl-bottom-marker~[data-testid="stHorizontalBlock"]{gap:8px}
 }
-
-
 /* Progressive count-up: keep the exact value visible where animation is unsupported. */
 .hl-count{animation:none}
 .hl-count::after{content:attr(data-final)}
@@ -297,7 +298,6 @@ div.stButton>button,[data-testid="stBaseButton-primary"],[data-testid="stBaseBut
   .hl-count{animation:hl-count-int 2s var(--count) 650ms forwards,hl-count-dec 800ms var(--count) 1850ms forwards}
   .hl-count::after{content:counter(ip) "." counter(dp) "%"}
 }
-
 </style>
 """
 
