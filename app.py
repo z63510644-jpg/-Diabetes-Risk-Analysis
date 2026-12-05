@@ -130,6 +130,11 @@ transition:transform 380ms var(--spring),filter 120ms,background 180ms;
 .hl-progress>span{display:block;height:4px;background:var(--acc)}
 .hl-progress.ready>span{background:var(--low)}
 .hl-bottom-marker{display:none}
+[data-testid="stVerticalBlock"]:has(>.element-container .hl-stepper-marker){max-width:380px;margin:8px auto 34px;background:var(--fill);padding:3px;border-radius:20px}
+[data-testid="stVerticalBlock"]:has(>.element-container .hl-stepper-marker) [data-testid="stBaseButton-primary"]{background:#fff;border:0;color:var(--t1);box-shadow:var(--sh-seg)}
+[data-testid="stVerticalBlock"]:has(>.element-container .hl-stepper-marker) [data-testid="stBaseButton-secondary"]{background:transparent;border:0;color:var(--t2)}
+[data-testid="stVerticalBlock"]:has(>.element-container .hl-stepper-marker) [data-testid="stBaseButton"]{min-height:34px;height:34px;border-radius:17px;padding:0 6px;font-size:14px}
+[dir="rtl"] [data-testid="stSlider"]{direction:rtl}
 [data-testid="stVerticalBlock"]:has(>.element-container .hl-bottom-marker){position:sticky;bottom:0;z-index:10;background:rgba(245,245,247,.94);backdrop-filter:blur(18px);padding:10px 0;border-top:1px solid var(--sep)}
 .status-label{font-size:14px;font-weight:600;color:var(--t2)}
 @property --ip{syntax:"<integer>";inherits:false;initial-value:0}
@@ -330,10 +335,11 @@ t = T[lang]
 rtl = lang == "ar"
 
 is_results_step = st.session_state.page in ("loading","results","recommendations","error")
+st.markdown('<div class="hl-stepper-marker"></div>',unsafe_allow_html=True)
 step_cols = st.columns(2)
 with step_cols[0]:
     if st.button(t["step_one"], key="step_to_input", use_container_width=True,
-                 type="secondary" if not is_results_step else "secondary"):
+                 type="primary" if not is_results_step else "secondary"):
         set_page("input")
         st.rerun()
 with step_cols[1]:
@@ -374,7 +380,7 @@ def render_skeleton():
 
 def show_error():
     st.markdown(
-        f'<div class="hl-error" dir="{"rtl" if rtl else "ltr"}"><div class="hl-error-icon">!</div>'
+        f'<div class="hl-error hl-enter" dir="{"rtl" if rtl else "ltr"}"><div class="hl-error-icon">!</div>'
         f'<h2>{t["error_title"]}</h2><p style="font-size:17px;line-height:26px">{t["error_body"]}</p></div>',
         unsafe_allow_html=True,
     )
@@ -389,7 +395,7 @@ def show_error():
             st.rerun()
 
 if st.session_state.page == "input":
-    st.markdown(f'<div dir="{"rtl" if rtl else "ltr"}"><h1>{t["title"]}</h1><p class="hl-sub">{t["intro"]}</p></div>',unsafe_allow_html=True)
+    st.markdown(f'<div class="hl-enter" dir="{"rtl" if rtl else "ltr"}"><h1>{t["title"]}</h1><p class="hl-sub">{t["intro"]}</p></div>',unsafe_allow_html=True)
     profile_order=["manual","low","moderate","high"]
     st.markdown(f'<div style="font-size:15px;font-weight:600;color:var(--t2);margin:10px 0 8px">{t["demo"]}</div>',unsafe_allow_html=True)
     if hasattr(st,"segmented_control"):
@@ -501,7 +507,7 @@ elif st.session_state.page == "recommendations":
     active_zone={"low":"low","moderate":"mod","high":"high"}[band]
     low_edge=find_band_boundary("low","moderate")
     high_edge=find_band_boundary("moderate","high")
-    st.markdown(f'<div dir="{"rtl" if rtl else "ltr"}"><h1>{t["advice"]}</h1><p class="hl-sub">{t["subtitle"]}</p></div>',unsafe_allow_html=True)
+    st.markdown(f'<div class="hl-enter" dir="{"rtl" if rtl else "ltr"}"><h1>{t["advice"]}</h1><p class="hl-sub">{t["subtitle"]}</p></div>',unsafe_allow_html=True)
     st.markdown(
         f'<div class="hl-card {band_class}" style="height:112px;padding:0 32px;display:flex;align-items:center;gap:22px">'
         f'<div class="hl-prob" style="font-size:64px;line-height:1">{pct:.1f}%</div>'
@@ -539,7 +545,7 @@ else:
     active_zone={"low":"low","moderate":"mod","high":"high"}[band]
     low_edge=find_band_boundary("low","moderate")
     high_edge=find_band_boundary("moderate","high")
-    st.markdown(f'<div dir="{"rtl" if rtl else "ltr"}"><h1>{t["results"]}</h1><p class="hl-sub">{t["subtitle"]}</p></div>',unsafe_allow_html=True)
+    st.markdown(f'<div class="hl-enter" dir="{"rtl" if rtl else "ltr"}"><h1>{t["results"]}</h1><p class="hl-sub">{t["subtitle"]}</p></div>',unsafe_allow_html=True)
     left,right=st.columns([0.69,1],gap="large")
     with left:
         countup = st.session_state.countup_enabled
