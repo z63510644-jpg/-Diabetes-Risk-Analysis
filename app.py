@@ -588,7 +588,7 @@ elif st.session_state.page == "recommendations":
     active_zone={"low":"low","moderate":"mod","high":"high"}[band]
     low_edge=find_band_boundary("low","moderate")
     high_edge=find_band_boundary("moderate","high")
-    st.markdown(f'<div class="hl-enter" dir="{"rtl" if rtl else "ltr"}"><h1>{t["advice"]}</h1><p class="hl-sub">{t["subtitle"]}</p></div>',unsafe_allow_html=True)
+    st.markdown(f'<div class="{screen_class}" dir="{"rtl" if rtl else "ltr"}"><h1>{t["next_steps"]}</h1><p class="hl-sub">{t["subtitle"]}</p></div>',unsafe_allow_html=True)
     st.markdown(
         f'<div class="hl-card {band_class}" style="height:112px;padding:0 32px;display:flex;align-items:center;gap:22px">'
         f'<div class="hl-prob" style="font-size:64px;line-height:1">{pct:.1f}%</div>'
