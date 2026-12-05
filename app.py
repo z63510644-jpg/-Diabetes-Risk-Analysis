@@ -87,17 +87,17 @@ if st.session_state.page=="input":
     with st.form("health_inputs"):
       left,right=st.columns(2)
       with left:
-        preg=st.number_input(t["preg"],0,20,int(d["Pregnancies"]))
-        glucose=st.number_input(t["glucose"],1.0,300.0,float(d["Glucose"]))
-        bp=st.number_input(t["bp"],1.0,150.0,float(d["BloodPressure"]))
-        skin_missing=st.checkbox(t["unknown"]+" — "+t["skin"])
-        skin=st.number_input(t["skin"],1.0,100.0,float(d["SkinThickness"]),disabled=skin_missing)
+        preg=st.number_input(t["preg"],0,20,int(d["Pregnancies"]),key=f"preg_{choice}")
+        glucose=st.number_input(t["glucose"],1.0,300.0,float(d["Glucose"]),key=f"glucose_{choice}")
+        bp=st.number_input(t["bp"],1.0,150.0,float(d["BloodPressure"]),key=f"bp_{choice}")
+        skin_missing=st.checkbox(t["unknown"]+" — "+t["skin"],key=f"skin_missing_{choice}")
+        skin=st.number_input(t["skin"],1.0,100.0,float(d["SkinThickness"]),key=f"skin_{choice}",disabled=skin_missing)
       with right:
-        age=st.number_input(t["age"],21,100,int(d["Age"]))
-        bmi=st.number_input(t["bmi"],10.0,70.0,float(d["BMI"]))
-        insulin_missing=st.checkbox(t["unknown"]+" — "+t["insulin"])
-        insulin=st.number_input(t["insulin"],1.0,900.0,float(d["Insulin"]),disabled=insulin_missing)
-        pedigree=st.number_input(t["pedigree"],0.0,3.0,float(d["DiabetesPedigreeFunction"]),step=.01)
+        age=st.number_input(t["age"],21,100,int(d["Age"]),key=f"age_{choice}")
+        bmi=st.number_input(t["bmi"],10.0,70.0,float(d["BMI"]),key=f"bmi_{choice}")
+        insulin_missing=st.checkbox(t["unknown"]+" — "+t["insulin"],key=f"insulin_missing_{choice}")
+        insulin=st.number_input(t["insulin"],1.0,900.0,float(d["Insulin"]),key=f"insulin_{choice}",disabled=insulin_missing)
+        pedigree=st.number_input(t["pedigree"],0.0,3.0,float(d["DiabetesPedigreeFunction"]),step=.01,key=f"pedigree_{choice}")
       submitted=st.form_submit_button(t["analyze"],use_container_width=True,type="primary")
     st.caption(t["data_note"])
     if submitted:
