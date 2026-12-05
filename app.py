@@ -508,20 +508,21 @@ def render_skeleton():
         st.markdown('<div class="hl-skeleton" style="height:176px;margin-top:16px"></div>',unsafe_allow_html=True)
 
 def show_error():
-    st.markdown(
-        f'<div class="hl-error {screen_class}" dir="{"rtl" if rtl else "ltr"}"><div class="hl-error-icon">!</div>'
-        f'<h2>{t["error_title"]}</h2><p style="font-size:17px;line-height:26px">{t["error_body"]}</p></div>',
-        unsafe_allow_html=True,
-    )
-    c1,c2=st.columns(2)
-    with c1:
-        if st.button(t["try_again"],type="primary",use_container_width=True):
-            start_analysis(st.session_state.pending_values or current_values())
-    with c2:
-        if st.button(t["edit_answers"],type="secondary",use_container_width=True):
-            st.session_state.analysis_error=False
-            st.session_state.page="input"
-            st.rerun()
+    with st.container(border=True):
+        st.markdown(
+            f'<div class="hl-error {screen_class}" dir="{"rtl" if rtl else "ltr"}"><div class="hl-error-icon">!</div>'
+            f'<h2>{t["error_title"]}</h2><p style="font-size:17px;line-height:26px">{t["error_body"]}</p></div>',
+            unsafe_allow_html=True,
+        )
+        c1,c2=st.columns(2)
+        with c1:
+            if st.button(t["try_again"],type="primary",use_container_width=True):
+                start_analysis(st.session_state.pending_values or current_values())
+        with c2:
+            if st.button(t["edit_answers"],type="secondary",use_container_width=True):
+                st.session_state.analysis_error=False
+                st.session_state.page="input"
+                st.rerun()
 
 if st.session_state.page == "input":
     st.markdown(f'<div class="{screen_class}" dir="{"rtl" if rtl else "ltr"}"><h1>{t["title"]}</h1><p class="hl-sub">{t["intro"]}</p></div>',unsafe_allow_html=True)
@@ -532,7 +533,7 @@ if st.session_state.page == "input":
         candidate = st.session_state[f"num_{key}"]
         if not missing_value and st.session_state[f"touched_{key}"] and (candidate < minimum or candidate > maximum):
             invalid_keys.append(key)
-    invalid_signature = tuple(invalid_keys)
+    invalid_signature = tuple((key, st.session_state[f"num_{key}"]) for key in invalid_keys)
     shake_key = invalid_keys[0] if invalid_keys and invalid_signature != st.session_state.get("last_invalid_signature",()) else None
     st.session_state.last_invalid_signature = invalid_signature
     columns = st.columns(4)
@@ -578,7 +579,7 @@ if st.session_state.page == "input":
                 if not missing and key in invalid_keys:
                     shake_marker = "hl-shake-marker" if key == shake_key else ""
                     st.markdown(
-                        f'<div class="hl-invalid-marker {shake_marker}"></div><div style="color:var(--high-t);font-size:12.5px;font-weight:600">! {minimum:g}–{maximum:g}</div>',
+                        f'<div class="hl-invalid-marker {shake_marker}"></div><div class="hl-invalid-message"><span class="hl-error-dot">!</span><span>{minimum:g}–{maximum:g}</span></div>',
                         unsafe_allow_html=True,
                     )
                 else:
@@ -617,7 +618,9 @@ if st.session_state.page == "input":
     st.caption(t["data_note"])
 
 elif st.session_state.page == "loading":
-    render_skeleton()
+    loading_placeholder = st.empty()
+    with loading_placeholder.container():
+        render_skeleton()
     try:
         bundle = get_bundle()
         values = st.session_state.pending_values or current_values()
@@ -634,6 +637,7 @@ elif st.session_state.page == "loading":
         if remaining > 0: time.sleep(remaining)
         st.session_state.analysis_error = True
         st.session_state.page = "error"
+    loading_placeholder.empty()
     st.rerun()
 
 elif st.session_state.page == "error" or st.session_state.analysis_error:
@@ -693,8 +697,9 @@ else:
     left,right=st.columns([0.69,1],gap="large")
     with left:
         countup = st.session_state.countup_enabled
-        integer_part=int(pct)
-        decimal_part=int(round(pct*10))%10
+        rounded_tenths=int(round(pct*10))
+        integer_part=rounded_tenths//10
+        decimal_part=rounded_tenths%10
         number_html = (
             f'<span class="hl-count" style="--target-int:{integer_part};--target-dec:{decimal_part}" data-final="{pct:.1f}%" aria-label="{pct:.1f}%">'
             f'<span class="hl-final">{pct:.1f}%</span></span>' if countup else f'{pct:.1f}%'
