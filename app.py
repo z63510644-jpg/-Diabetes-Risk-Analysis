@@ -77,13 +77,15 @@ transition:transform 380ms var(--spring),filter 120ms,background 180ms;
 [data-testid="stSegmentedControl"]{background:var(--fill);border-radius:999px;padding:3px}
 [data-testid="stSegmentedControl"] button{border-radius:999px!important;font-weight:600}
 [data-testid="stRadio"] [role="radiogroup"]{gap:4px}
-.hl-result{background:var(--surface);border-radius:28px;padding:36px;box-shadow:var(--sh1);height:508px;min-height:508px;position:relative;overflow:hidden;animation:hl-enter 500ms var(--spring) 400ms both}
+.hl-result{background:var(--surface);border-radius:28px;padding:36px;box-shadow:var(--sh1);height:508px;min-height:508px;position:relative;overflow:hidden}
+.hl-result.hl-enter{animation:hl-enter 500ms var(--spring) 400ms both}
 .hl-result.lvl-low{--c:var(--low);--ct:var(--low-t);--cb:var(--low-bg)}
 .hl-result.lvl-mod{--c:var(--mod);--ct:var(--mod-t);--cb:var(--mod-bg)}
 .hl-result.lvl-high{--c:var(--high);--ct:var(--high-t);--cb:var(--high-bg)}
 .hl-eyebrow{font-size:15px;font-weight:500;color:var(--t2);margin-bottom:12px}
 .hl-prob{font-size:clamp(96px,10.4vw,150px);line-height:1;font-weight:700;letter-spacing:-.05em;color:var(--ct);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
-.hl-pill{display:inline-block;background:var(--cb);color:var(--ct);padding:8px 18px;border-radius:20px;font-size:17px;font-weight:700;margin-top:10px;opacity:0;animation:hl-pill 500ms var(--spring) 1900ms forwards}
+.hl-pill{display:inline-block;background:var(--cb);color:var(--ct);padding:8px 18px;border-radius:20px;font-size:17px;font-weight:700;margin-top:10px;opacity:1}
+.hl-result.hl-enter .hl-pill{opacity:0;animation:hl-pill 500ms var(--spring) 1900ms forwards}
 @keyframes hl-pill{from{opacity:0;transform:scale(.75)}to{opacity:1;transform:scale(1)}}
 .hl-sentence{font-size:16px;line-height:1.55;color:var(--t2);margin-top:16px}
 .hl-meter{position:absolute;inset-inline:36px;bottom:112px;padding-top:10px}
@@ -94,11 +96,12 @@ transition:transform 380ms var(--spring),filter 120ms,background 180ms;
 .hl-zone.high{width:40%;background:var(--high)}
 .hl-zone.on{opacity:1;animation:hl-zone 500ms var(--spring) 1900ms both}
 @keyframes hl-zone{from{opacity:.35}to{opacity:1}}
-.hl-knob{position:absolute;top:1px;left:0;transform:translateX(-50%);width:28px;height:28px;border:4px solid white;border-radius:50%;background:var(--ct);box-shadow:var(--sh-knob);animation:hl-knob 1500ms var(--spring) 750ms forwards}
+.hl-knob{position:absolute;top:1px;left:var(--p);transform:translateX(-50%);width:28px;height:28px;border:4px solid white;border-radius:50%;background:var(--ct);box-shadow:var(--sh-knob)}
+.hl-result.hl-enter .hl-knob{left:0;animation:hl-knob 1500ms var(--spring) 750ms forwards}
 @keyframes hl-knob{to{left:var(--p)}}
 .hl-zone-labels{display:flex;direction:ltr;margin-top:16px;font-size:13px;font-weight:600;color:var(--t3)}
 .hl-zone-labels span{text-align:center}
-.hl-zone-labels span:nth-child(1){width:30%}.hl-zone-labels span:nth-child(2){width:30%}.hl-zone-labels span:nth-child(3){width:40%}
+.hl-zone-labels span{flex:1}
 .hl-zone-labels .on{color:var(--ct)}
 .hl-caption{font-size:12px;color:var(--t3);margin-top:10px}
 .hl-rec-title{font-size:19px;line-height:24px;font-weight:600;color:var(--t1);margin:0 0 8px}
@@ -122,6 +125,7 @@ transition:transform 380ms var(--spring),filter 120ms,background 180ms;
 .hl-error{max-width:640px;min-height:420px;margin:64px auto 0;padding:48px;border-radius:24px;background:var(--surface);box-shadow:var(--sh1);text-align:center}
 .hl-error-icon{width:72px;height:72px;border-radius:50%;background:var(--neu-bg);color:var(--neu-t);font-size:40px;font-weight:700;display:grid;place-items:center;margin:0 auto 20px}
 .hl-rec-row{height:84px;display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:24px;padding:0 28px;box-shadow:var(--sh1);margin-bottom:12px}
+.hl-rec-row.lvl-low{--ct:var(--low-t);--cb:var(--low-bg)}.hl-rec-row.lvl-mod{--ct:var(--mod-t);--cb:var(--mod-bg)}.hl-rec-row.lvl-high{--ct:var(--high-t);--cb:var(--high-bg)}
 .hl-rec-num{width:40px;height:40px;flex:0 0 40px;border-radius:50%;background:var(--acc-t);color:var(--acc);display:grid;place-items:center;font-size:18px;font-weight:700}
 .hl-rec-tag{margin-inline-start:auto;padding:6px 12px;border-radius:999px;background:var(--fill);color:var(--t2);font-size:13px;font-weight:600;white-space:nowrap}.hl-rec-tag.first{background:var(--cb);color:var(--ct)}
 .hl-bottom{position:sticky;bottom:0;z-index:10;background:rgba(245,245,247,.94);backdrop-filter:blur(18px);padding:10px 0;border-top:1px solid var(--sep)}
@@ -397,17 +401,6 @@ def show_error():
 if st.session_state.page == "input":
     st.markdown(f'<div class="hl-enter" dir="{"rtl" if rtl else "ltr"}"><h1>{t["title"]}</h1><p class="hl-sub">{t["intro"]}</p></div>',unsafe_allow_html=True)
     profile_order=["manual","low","moderate","high"]
-    st.markdown(f'<div style="font-size:15px;font-weight:600;color:var(--t2);margin:10px 0 8px">{t["demo"]}</div>',unsafe_allow_html=True)
-    if hasattr(st,"segmented_control"):
-        st.segmented_control(
-            t["demo"], profile_order, key="profile_choice",
-            format_func=lambda x: PROFILE_LABELS[lang][x],
-            on_change=apply_profile, label_visibility="collapsed",
-        )
-    else:
-        st.radio(t["demo"],profile_order,key="profile_choice",
-            format_func=lambda x: PROFILE_LABELS[lang][x],
-            on_change=apply_profile,horizontal=True,label_visibility="collapsed")
     columns = st.columns(4)
     entered = 0
     invalid_keys = []
@@ -451,7 +444,7 @@ if st.session_state.page == "input":
                         unsafe_allow_html=True,
                     )
     ready = entered == 8 and not invalid_keys
-    status_text = f"{entered} of 8 {t['ready']}" if ready else f"{entered} of 8 {t['entered']}"
+    status_text = (f"{entered} من 8 {t['ready']}" if ready else f"{entered} من 8 {t['entered']}") if rtl else (f"{entered} of 8 {t['ready']}" if ready else f"{entered} of 8 {t['entered']}")
     progress_class = "ready" if ready else ""
     progress = entered / 8 * 100
     with st.container():
@@ -459,7 +452,14 @@ if st.session_state.page == "input":
         profile_col,status_col,button_col = st.columns([2.2,1,1.5],vertical_alignment="center")
         with profile_col:
             st.markdown(f'<div class="status-label">{t["demo"]}</div>',unsafe_allow_html=True)
-            st.caption(PROFILE_LABELS[lang][st.session_state.profile_choice])
+            if hasattr(st,"segmented_control"):
+                st.segmented_control(t["demo"],profile_order,key="profile_choice",
+                    format_func=lambda x: PROFILE_LABELS[lang][x],on_change=apply_profile,
+                    label_visibility="collapsed")
+            else:
+                st.radio(t["demo"],profile_order,key="profile_choice",
+                    format_func=lambda x: PROFILE_LABELS[lang][x],on_change=apply_profile,
+                    horizontal=True,label_visibility="collapsed")
         with status_col:
             st.markdown(
                 f'<div class="hl-status">{status_text}</div><div class="hl-progress {progress_class}"><span style="width:{progress}%"></span></div>',
@@ -522,7 +522,7 @@ elif st.session_state.page == "recommendations":
     items=recommendations(band,lang)
     for i,item in enumerate(items):
         st.markdown(
-            f'<div class="hl-rec-row" dir="{"rtl" if rtl else "ltr"}"><div class="hl-rec-num">{i+1}</div>'
+            f'<div class="hl-rec-row {band_class}" dir="{"rtl" if rtl else "ltr"}"><div class="hl-rec-num">{i+1}</div>'
             f'<div style="flex:1"><div class="hl-rec-title">{item["title"]}</div><div class="hl-rec-body">{item["message"]}</div></div>'
             f'<span class="hl-rec-tag">{t[band] if i==0 else t["advice"]}</span><span style="color:var(--t3)">›</span></div>',
             unsafe_allow_html=True,
