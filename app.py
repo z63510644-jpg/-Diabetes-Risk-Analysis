@@ -56,6 +56,10 @@ header{background:transparent!important}
 .hl-card,[data-testid="stVerticalBlockBorderWrapper"]{background:var(--surface);border:2px solid transparent;border-radius:var(--r-card);box-shadow:var(--sh1)}
 [data-testid="stVerticalBlockBorderWrapper"]{padding:18px 20px;height:204px;min-height:204px}
 .hl-field-label{font-size:15px;font-weight:500;color:var(--t2);margin:0 0 8px}
+[data-testid="stVerticalBlockBorderWrapper"]:has(.hl-invalid-marker){border-color:var(--high-t);box-shadow:0 0 0 4px var(--err-glow)}
+[data-testid="stVerticalBlockBorderWrapper"]:has(.hl-invalid-marker) [data-testid="stNumberInput"] input{color:var(--high-t)!important}
+[data-testid="stVerticalBlockBorderWrapper"]:has(.hl-shake-marker){animation:hl-shake 500ms var(--out) both}
+@keyframes hl-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(8px)}50%{transform:translateX(-6px)}75%{transform:translateX(4px)}}
 .hl-value{height:64px;display:flex;align-items:center;gap:8px;font-size:56px;line-height:64px;font-weight:700;letter-spacing:-.04em;color:var(--t1);font-variant-numeric:tabular-nums;margin-bottom:2px}
 [data-testid="stToggle"] [role="switch"]{width:34px!important;height:20px!important;min-width:34px!important}
 [data-testid="stToggle"] [role="switch"]:focus-visible{outline:4px solid var(--ring);outline-offset:2px}
@@ -310,8 +314,11 @@ def mark_field_touched(key):
     st.session_state[f"num_{key}"] = st.session_state[key]
 
 def number_changed(key):
-    st.session_state[key] = st.session_state[f"num_{key}"]
+    value = st.session_state[f"num_{key}"]
     st.session_state[f"touched_{key}"] = True
+    bounds = next((minimum,maximum) for feature,field_key,minimum,maximum,step,unit in FEATURES_UI if field_key == key)
+    if bounds[0] <= value <= bounds[1]:
+        st.session_state[key] = value
 
 def apply_profile():
     selected = st.session_state.profile_choice
@@ -457,9 +464,21 @@ def show_error():
 if st.session_state.page == "input":
     st.markdown(f'<div class="{screen_class}" dir="{"rtl" if rtl else "ltr"}"><h1>{t["title"]}</h1><p class="hl-sub">{t["intro"]}</p></div>',unsafe_allow_html=True)
     profile_order=["manual","low","moderate","high"]
+    invalid_keys = [
+        key for feature,key,minimum,maximum,step,unit in FEATURES_UI
+        if key not in ("skin","insulin") or not st.session_state.skin_missing if False
+    ]
+    invalid_keys = []
+    for feature,key,minimum,maximum,step,unit in FEATURES_UI:
+        missing_value = (key=="skin" and st.session_state.skin_missing) or (key=="insulin" and st.session_state.insulin_missing)
+        candidate = st.session_state[f"num_{key}"]
+        if not missing_value and st.session_state[f"touched_{key}"] and (candidate < minimum or candidate > maximum):
+            invalid_keys.append(key)
+    invalid_signature = tuple(invalid_keys)
+    shake_key = invalid_keys[0] if invalid_keys and invalid_signature != st.session_state.get("last_invalid_signature",()) else None
+    st.session_state.last_invalid_signature = invalid_signature
     columns = st.columns(4)
     entered = 0
-    invalid_keys = []
     for i,(feature,key,minimum,maximum,step,unit) in enumerate(FEATURES_UI):
         with columns[i%4]:
             with st.container(border=True):
@@ -481,8 +500,7 @@ if st.session_state.page == "input":
                     value_col,unit_col=st.columns([3,1],vertical_alignment="center")
                     with value_col:
                         st.number_input(
-                            FIELD_LABEL[lang][feature],min_value=minimum,max_value=maximum,
-                            step=step,key=f"num_{key}",on_change=number_changed,args=(key,),
+                            FIELD_LABEL[lang][feature],step=step,key=f"num_{key}",on_change=number_changed,args=(key,),
                             label_visibility="collapsed",
                         )
                     with unit_col:
@@ -497,10 +515,13 @@ if st.session_state.page == "input":
                 )
                 entered_now = bool(st.session_state[f"touched_{key}"]) or bool(missing)
                 if entered_now: entered += 1
-                value = st.session_state[key]
-                if not missing and (value < minimum or value > maximum):
-                    invalid_keys.append(key)
-                    st.markdown(f'<div style="color:var(--high-t);font-size:12.5px;font-weight:600">! {minimum:g}–{maximum:g}</div>',unsafe_allow_html=True)
+                value = st.session_state[f"num_{key}"]
+                if not missing and key in invalid_keys:
+                    shake_marker = "hl-shake-marker" if key == shake_key else ""
+                    st.markdown(
+                        f'<div class="hl-invalid-marker {shake_marker}"></div><div style="color:var(--high-t);font-size:12.5px;font-weight:600">! {minimum:g}–{maximum:g}</div>',
+                        unsafe_allow_html=True,
+                    )
                 else:
                     st.markdown(
                         f'<div style="display:flex;justify-content:space-between;color:var(--t3);font-size:12px"><span>{minimum:g}</span><span>{maximum:g}</span></div>',
