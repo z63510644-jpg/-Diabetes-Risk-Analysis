@@ -32,8 +32,8 @@ CSS = r"""
 --sh-thumb:0 1px 6px rgba(0,0,0,.3);--sh-seg:0 2px 8px rgba(0,0,0,.12);
 --r-chip:12px;--r-bar:18px;--r-card:24px;--r-btn:28px;--r-pill:999px;
 --s1:4px;--s2:8px;--s3:16px;--s4:24px;--s5:32px;--s6:48px;--s7:72px;
---font:-apple-system,BlinkMacSystemFont,"Segoe UI","Liberation Sans",sans-serif;
---font-ar:Tahoma,Arial,sans-serif;
+--font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Noto Sans","Liberation Sans",sans-serif;
+--font-ar:"SF Arabic","Geeza Pro","Noto Sans Arabic","Noto Sans",sans-serif;
 --spring:cubic-bezier(.34,1.56,.64,1);--out:cubic-bezier(.22,1,.36,1);
 --inout:cubic-bezier(.65,0,.35,1);--count:cubic-bezier(.16,1,.3,1);
 }
@@ -260,6 +260,35 @@ div.stButton>button,[data-testid="stBaseButton-primary"],[data-testid="stBaseBut
 }
 @keyframes hl-pulse{from{opacity:.45}to{opacity:1}}
 @keyframes hl-fade{from{opacity:0}to{opacity:1}}
+
+/* Health Light fidelity refinements */
+[data-testid="stVerticalBlockBorderWrapper"]{padding:22px 24px}
+.hl-field-label{font-size:15px;line-height:20px;font-weight:500;color:var(--t2)}
+[data-testid="stVerticalBlockBorderWrapper"]:has([data-testid="stToggle"]){position:relative;padding-top:24px}
+[data-testid="stVerticalBlockBorderWrapper"]:has([data-testid="stToggle"]) [data-testid="stToggle"]{position:absolute;inset-block-start:14px;inset-inline-end:20px;z-index:2}
+[data-testid="stToggle"] [role="switch"]{width:34px!important;height:20px!important;min-width:34px!important}
+[data-testid="stVerticalBlockBorderWrapper"]:has(.hl-invalid-marker) .hl-invalid-message{display:flex;align-items:center;gap:7px;color:var(--high-t);font-size:12.5px;font-weight:600}
+.hl-error-dot{width:14px;height:14px;flex:0 0 14px;border-radius:50%;display:inline-grid;place-items:center;background:var(--high);color:#fff;font-size:10px;line-height:14px}
+[data-testid="stVerticalBlockBorderWrapper"]:has(.hl-error){max-width:640px;margin:64px auto 0;padding:32px 48px!important;min-height:420px;background:var(--surface);border-radius:24px;box-shadow:var(--sh1)}
+.hl-error{max-width:none;min-height:0;margin:0 auto;padding:16px 0 8px;background:transparent;box-shadow:none}
+.stApp:has(.hl-rtl-marker.rtl) .hl-prob{letter-spacing:-.02em!important;line-height:1.1}
+.stApp:has(.hl-rtl-marker.rtl) h1{line-height:72px}
+.stApp:has(.hl-rtl-marker.rtl) .hl-sub{line-height:30px}
+.stApp:has(.hl-rtl-marker.rtl) .hl-rec-body{line-height:24px}
+[data-testid="stBaseButton-primary"]:focus-visible,[data-testid="stBaseButton-secondary"]:focus-visible,
+[data-testid="stSegmentedControl"] button:focus-visible,[data-testid="stRadio"] [role="radio"]:focus-visible,
+[data-testid="stNumberInput"] input:focus-visible{outline:4px solid var(--ring)!important;outline-offset:2px}
+.hl-status.ready{color:var(--low-t)}
+.hl-progress.ready>span{background:var(--low)}
+@media(max-width:760px){
+  [data-testid="stVerticalBlockBorderWrapper"]{height:168px!important;min-height:168px!important;padding:18px 20px}
+  [data-testid="stVerticalBlockBorderWrapper"]:has([data-testid="stToggle"]){padding-top:24px}
+  [data-testid="stVerticalBlockBorderWrapper"]:has(.hl-error){height:auto!important;min-height:420px!important;padding:24px!important;margin:24px 0}
+  .hl-error{min-height:0!important;padding:8px 0}
+  .hl-result{min-height:508px;width:100%;box-sizing:border-box}
+  .hl-bottom-marker~[data-testid="stHorizontalBlock"]{gap:8px}
+}
+
 </style>
 """
 
