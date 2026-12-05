@@ -38,7 +38,7 @@ CSS = r"""
 --inout:cubic-bezier(.65,0,.35,1);--count:cubic-bezier(.16,1,.3,1);
 }
 .stApp{background:var(--bg);color:var(--t1);font-family:var(--font)}
-.block-container{max-width:1440px;padding:18px 72px 44px}
+.block-container{max-width:1440px;padding:0 72px 44px}
 h1,h2,h3,p,div,span,label,button,input{font-family:var(--font)}
 h1{font-size:56px;line-height:60px;font-weight:700;letter-spacing:-.03em;color:var(--t1);margin:0 0 8px}
 h2{font-size:34px;line-height:40px;letter-spacing:-.02em;color:var(--t1)}
@@ -49,7 +49,7 @@ header{background:transparent!important}
 .hl-brand{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:var(--t1)}
 [data-testid="stHorizontalBlock"]:has(.hl-brand){height:64px;align-items:center;border-bottom:1px solid var(--sep);margin-bottom:8px}
 .hl-dot{width:12px;height:12px;border-radius:50%;background:var(--acc);display:inline-block}
-.hl-step{width:min(380px,100%);height:40px;margin:8px auto 34px;background:var(--fill);padding:3px;border-radius:20px;display:flex;gap:3px}
+.hl-step{width:min(380px,100%);height:40px;margin:8px auto 20px;background:var(--fill);padding:3px;border-radius:20px;display:flex;gap:3px}
 .hl-step span{width:50%;height:34px;padding:8px 5px;border-radius:17px;text-align:center;font-size:14px;font-weight:600;line-height:18px;color:var(--t2)}
 .hl-step .active{background:#fff;color:var(--t1);box-shadow:var(--sh-seg)}
 .hl-sub{font-size:19px;line-height:26px;color:var(--t2);margin:0 0 22px}
@@ -149,7 +149,7 @@ transition:transform 380ms var(--spring),filter 120ms,background 180ms;
 .hl-progress>span{display:block;height:4px;background:var(--acc)}
 .hl-progress.ready>span{background:var(--low)}
 .hl-bottom-marker{display:none}
-[data-testid="stVerticalBlock"]:has(>.element-container .hl-stepper-marker){position:relative;max-width:380px;margin:8px auto 34px;background:var(--fill);padding:3px;border-radius:20px}
+[data-testid="stVerticalBlock"]:has(>.element-container .hl-stepper-marker){position:relative;max-width:380px;margin:8px auto 20px;background:var(--fill);padding:3px;border-radius:20px}
 [data-testid="stVerticalBlock"]:has(>.element-container .hl-stepper-marker)::before{content:"";position:absolute;top:3px;left:3px;width:calc(50% - 4.5px);height:34px;background:#fff;border-radius:17px;box-shadow:var(--sh-seg);transition:transform 500ms var(--spring) 50ms}
 [data-testid="stVerticalBlock"]:has(.hl-stepper-marker.results)::before{transform:translateX(100%)}
 [data-testid="stVerticalBlock"]:has(>.element-container .hl-stepper-marker) [data-testid="stBaseButton-primary"],
