@@ -8,18 +8,6 @@ from ml_model import (
     recommendations, risk_band, train_and_evaluate,
 )
 
-st.set_page_config(
-    page_title="Diabetes Risk Analysis",
-    page_icon="✦",
-    layout="wide",
-    initial_sidebar_state="collapsed",
-)
-
-if hasattr(st, "html"):
-    st.html(CSS)
-else:
-    st.markdown(CSS, unsafe_allow_html=True)
-
 CSS = r"""
 <style>
 :root{
@@ -300,6 +288,18 @@ div.stButton>button,[data-testid="stBaseButton-primary"],[data-testid="stBaseBut
 }
 </style>
 """
+
+st.set_page_config(
+    page_title="Diabetes Risk Analysis",
+    page_icon="✦",
+    layout="wide",
+    initial_sidebar_state="collapsed",
+)
+
+if hasattr(st, "html"):
+    st.html(CSS)
+else:
+    st.markdown(CSS, unsafe_allow_html=True)
 
 T = {
 "en": {
