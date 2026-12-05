@@ -464,10 +464,6 @@ def show_error():
 if st.session_state.page == "input":
     st.markdown(f'<div class="{screen_class}" dir="{"rtl" if rtl else "ltr"}"><h1>{t["title"]}</h1><p class="hl-sub">{t["intro"]}</p></div>',unsafe_allow_html=True)
     profile_order=["manual","low","moderate","high"]
-    invalid_keys = [
-        key for feature,key,minimum,maximum,step,unit in FEATURES_UI
-        if key not in ("skin","insulin") or not st.session_state.skin_missing if False
-    ]
     invalid_keys = []
     for feature,key,minimum,maximum,step,unit in FEATURES_UI:
         missing_value = (key=="skin" and st.session_state.skin_missing) or (key=="insulin" and st.session_state.insulin_missing)
