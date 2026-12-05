@@ -1,413 +1,139 @@
 from __future__ import annotations
-
-import matplotlib.pyplot as plt
 import streamlit as st
+from ml_model import DATA_PATH, FEATURES, FEATURE_LABELS, predict_probability, recommendations, risk_band, train_and_evaluate
 
-from analysis import analyze_data
-from charts import (
-    glucose_reference_chart, indicator_bar_chart, triggered_rules_chart,
-    synthetic_demo_chart, bmi_reference_chart,
-)
-from report import build_report
-from rules import RULE_COUNT, RULES
-from test_cases import run_test_case_table
-
-
-st.set_page_config(
-    page_title="GlycoSense | Diabetes Risk Analysis",
-    page_icon="🩺",
-    layout="wide",
-    initial_sidebar_state="collapsed",
-)
-
+st.set_page_config(page_title="Diabetes Risk Analysis", page_icon="✦", layout="wide", initial_sidebar_state="collapsed")
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cairo:wght@400;500;600;700;800&display=swap');
-:root{color-scheme:light;--ink:#17243a;--blue:#2864dc;--line:#e7edf5;--canvas:#f4f7fb}
-html,body,[data-testid="stAppViewContainer"],.stApp,[data-testid="stMain"],section.main{background:#f4f7fb!important;color:#17243a!important;color-scheme:light!important}
-html,body,[class*="css"]{font-family:Inter,Cairo,sans-serif}
-.block-container{max-width:1220px;padding-top:1rem;padding-bottom:3rem}
-[data-testid="stSidebar"]{display:none!important}footer{visibility:hidden}
-[data-testid="stHeader"]{background:rgba(244,247,251,.94)!important}
-.brand{display:flex;align-items:center;gap:11px;padding:4px 0}
-.brand-icon{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:#fff;font-size:23px;font-weight:800;background:linear-gradient(145deg,#3478f6,#2454c7);box-shadow:0 8px 18px #2864dc30}
-.brand-name{font-size:18px;font-weight:850;color:#17243a}.brand-sub{font-size:10px;letter-spacing:1.2px;color:#8b98aa;font-weight:700}
-.hero{padding:30px 34px;border:1px solid #e3ebf7;border-radius:24px;margin:18px 0 23px;background:linear-gradient(115deg,#fff,#f8fbff 60%,#edf4ff);box-shadow:0 12px 32px #2241700e}
-.eyebrow{color:#2864dc;font-size:10px;letter-spacing:1.8px;font-weight:800}
-.hero h1{color:#17243a;font-size:clamp(27px,3.4vw,39px);line-height:1.12;letter-spacing:-1.2px;margin:8px 0 10px;font-weight:800}
-.hero p{color:#6d7b91;font-size:14px;margin:0;max-width:680px;line-height:1.7}
-.section-head{margin:23px 0 12px}.section-head h3{margin:0;font-size:18px;color:#17243a;font-weight:800}.section-head p{margin:4px 0 0;color:#8491a4;font-size:12px}
-div[data-testid="stVerticalBlockBorderWrapper"]{background:#fff;border:1px solid #e7edf5!important;border-radius:18px!important;box-shadow:0 5px 18px #233a5c09}
-div[data-testid="stNumberInput"] input,div[data-testid="stTextInput"] input,div[data-testid="stSelectbox"] div[data-baseweb="select"]>div{border-radius:11px!important;min-height:42px;background:#fbfcfe!important;color:#17243a!important;border-color:#dfe7f1!important}
-div[data-testid="stNumberInput"] label,div[data-testid="stRadio"] label,div[data-testid="stCheckbox"] label{color:#40516b!important;font-weight:650!important;font-size:12px!important}
-div[data-testid="stRadio"] div[role="radiogroup"]{display:flex;flex-wrap:wrap;gap:8px}
-div[data-testid="stRadio"] div[role="radiogroup"] label{background:#f7f9fc;border:1px solid #e7edf5;border-radius:10px;padding:7px 12px}
-div[data-testid="stRadio"] div[role="radiogroup"] label:has(input:checked){background:#eaf1ff!important;border-color:#d7e5ff!important}
-div.stButton>button{border-radius:12px;min-height:44px;font-weight:750;border:1px solid #dfe7f2;transition:all .18s}
-div.stButton>button:hover{transform:translateY(-1px);border-color:#8eb2f5;box-shadow:0 7px 16px #2864dc1f}
-div.stButton>button[kind="primary"]{background:linear-gradient(105deg,#3478f6,#2458cb);border:0;color:white}
-div[data-testid="stExpander"]{background:#fff;border:1px solid #e7edf5;border-radius:14px;overflow:hidden}
-div[data-testid="stAlert"]{border-radius:13px}
-.bmi-preview{border:1px solid #dfeaff;border-radius:14px;padding:13px 15px;background:linear-gradient(110deg,#f5f9ff,#fff);display:flex;align-items:center;justify-content:space-between;margin:8px 0 14px}
-.bmi-label{color:#77869c;font-size:10px;font-weight:800;letter-spacing:1px}.bmi-value{color:#2458cb;font-size:23px;font-weight:800}.bmi-note{color:#8391a5;font-size:11px}
-.result-shell{background:#fff;border:1px solid #e5ebf3;border-radius:22px;padding:24px;box-shadow:0 9px 28px #233a5c0e;margin:12px 0 16px}
-.result-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.result-kicker{color:#8794a7;font-size:10px;font-weight:800;letter-spacing:1.5px}
-.result-pill{display:inline-block;padding:7px 12px;border-radius:30px;font-size:10px;font-weight:800}
-.result-value{font-size:clamp(28px,4vw,39px);font-weight:850;line-height:1.12;margin:13px 0 8px}
-.result-explain{color:#64748b;font-size:14px;line-height:1.7}.result-number{color:#17243a;font-size:13px;font-weight:750;margin-top:12px}
-.next-box{background:#f7faff;border:1px solid #e2ebfa;border-radius:17px;padding:18px 20px;margin:14px 0}
-.next-title{color:#2458cb;font-size:10px;letter-spacing:1.3px;font-weight:850;margin-bottom:9px}
-.next-box ul{margin:0;padding-left:19px;color:#40516b;line-height:1.85;font-size:13px}
-.metric-card{background:#fff;border:1px solid #e7edf5;border-radius:16px;padding:15px 16px;min-height:104px;box-shadow:0 5px 16px #233a5c08}
-.metric-name{color:#8996a8;font-size:10px;font-weight:800;letter-spacing:1px}.metric-value{color:#1c2b43;font-size:22px;font-weight:800;margin:6px 0 3px}.metric-note{color:#75849a;font-size:11px;line-height:1.45}
-.footer-line{border-top:1px solid #e5ebf3;margin-top:35px;padding-top:16px;color:#9aa5b4;font-size:10px;text-align:center}
-@media(max-width:720px){.block-container{padding-left:1rem;padding-right:1rem}.hero{padding:23px 20px}.hero h1{font-size:28px}.result-shell{padding:19px}}
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Cairo:wght@400;500;600;700;800&display=swap');
+.stApp{background:#F7F3EA;color:#1D2D28}.block-container{max-width:1120px;padding-top:1.5rem;padding-bottom:3rem}
+h1,h2,h3,p,div,span,label{font-family:'DM Sans','Cairo',sans-serif}
+.hero{background:#254C42;color:#F7F3EA;padding:2rem 2.2rem;border-radius:24px;margin:1rem 0 1.3rem}
+.hero h1{color:#F7F3EA;font-size:2.15rem;margin:.3rem 0;letter-spacing:-.04em}.hero p{color:#D7E3DC;margin:0}
+.eyebrow{color:#E4A18C;font-weight:700;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase}
+.risk{background:#FFFCF6;border:1px solid #E7E0D3;border-radius:22px;padding:1.5rem}
+.risk-number{font-size:3.6rem;font-weight:800;line-height:1.1;letter-spacing:-.06em}
+div.stButton>button,div.stFormSubmitButton>button{border-radius:13px;min-height:2.8rem;font-weight:700;transition:all .16s ease}
+div.stButton>button:hover,div.stFormSubmitButton>button:hover{transform:translateY(-1px)}
+div[data-testid="stMetric"]{background:#FFFCF6;border:1px solid #E7E0D3;padding:1rem;border-radius:16px}
+[data-testid="stForm"]{border:1px solid #E7E0D3;background:#FFFCF6;padding:1.2rem;border-radius:20px}
 </style>
 """, unsafe_allow_html=True)
 
+T = {
+"en":{
+"eyebrow":"EDUCATIONAL HEALTH SCREENING","title":"Diabetes Risk Analysis","subtitle":"A machine-learning demonstration that turns health indicators into an understandable estimate.",
+"input":"Health information","results":"Your results","intro":"Enter the available measurements. The model uses the same eight features used during training.",
+"age":"Age (years)","preg":"Number of pregnancies","glucose":"2-hour glucose (mg/dL)","bp":"Diastolic blood pressure (mmHg)","skin":"Triceps skinfold (mm)","insulin":"2-hour serum insulin (µU/mL)","bmi":"BMI (kg/m²)","pedigree":"Family-history indicator score","pedigree_help":"A dataset-specific score derived from family-history information; it is not a simple Yes/No answer.",
+"unknown":"Measurement unavailable","demo":"Example profile","manual":"Manual entry","low_demo":"Low illustrative example","mid_demo":"Moderate illustrative example","high_demo":"High illustrative example",
+"analyze":"Analyze my information","back":"Edit information","estimated":"Model-estimated probability","low":"Low indicator","moderate":"Moderate indicator","high":"High indicator",
+"low_sentence":"The model found a lower likelihood of a positive diabetes label in its training dataset.","moderate_sentence":"The model found an intermediate likelihood. Reviewing the result with a healthcare professional may be helpful.","high_sentence":"The model found a higher likelihood. Arrange a medical review and appropriate confirmatory testing.",
+"advice":"Recommendations","model":"Model details","selected":"Selected model","metrics":"Held-out test metrics","accuracy":"Accuracy","precision":"Precision","recall":"Recall","f1":"F1 score","auc":"ROC-AUC",
+"disclaimer":"Important limitation","disclaimer_text":"This is an educational model, not a medical device or diagnosis. Its 768 training records are from women aged 21+ of Pima heritage. The percentage is calibrated to this limited dataset and is not a validated personal or future-onset probability for other populations. Confirm health concerns with a qualified healthcare professional. Low / Moderate / High bands are display-only cutoffs, not clinical thresholds.",
+"data_note":"The source dataset records 2-hour glucose tolerance measurements, not fasting glucose. Zero values for glucose, blood pressure, skinfold, insulin, and BMI are treated as missing and imputed during training.",
+"footer":"No entered health information is saved to a database by this app.","error":"The model could not be loaded. Check that data/diabetes.csv is included and dependencies are installed.","unknown_help":"Leave this measurement unavailable; the model will impute a training-set median.","inputs":"Inputs used for this estimate","not_available":"Not available"
+},
+"ar":{
+"eyebrow":"أداة تعليمية للتوعية الصحية","title":"تحليل مخاطر السكري","subtitle":"نموذج تعليمي للتعلم الآلي يحوّل المؤشرات الصحية إلى تقدير مفهوم.",
+"input":"البيانات الصحية","results":"نتيجتك","intro":"أدخل القياسات المتاحة. يستخدم النموذج الخصائص الثمانية نفسها التي دُرّب عليها.",
+"age":"العمر (بالسنوات)","preg":"عدد مرات الحمل","glucose":"جلوكوز بعد ساعتين (mg/dL)","bp":"ضغط الدم الانبساطي (mmHg)","skin":"سُمك ثنية الجلد بالعضد (mm)","insulin":"الإنسولين بعد ساعتين (µU/mL)","bmi":"مؤشر كتلة الجسم (kg/m²)","pedigree":"مؤشر التاريخ العائلي","pedigree_help":"قيمة رقمية مرتبطة بالتاريخ العائلي في مجموعة البيانات، وليست إجابة نعم أو لا.",
+"unknown":"القياس غير متوفر","demo":"بيانات تجريبية","manual":"إدخال يدوي","low_demo":"مثال توضيحي منخفض","mid_demo":"مثال توضيحي متوسط","high_demo":"مثال توضيحي مرتفع",
+"analyze":"حلّل البيانات","back":"تعديل البيانات","estimated":"الاحتمالية المقدّرة بواسطة النموذج","low":"مؤشر منخفض","moderate":"مؤشر متوسط","high":"مؤشر مرتفع",
+"low_sentence":"وجد النموذج احتمالية أقل لظهور نتيجة إيجابية للسكري ضمن بيانات التدريب.","moderate_sentence":"وجد النموذج احتمالية متوسطة. قد تكون مراجعة النتيجة مع مختص صحي مفيدة.","high_sentence":"وجد النموذج احتمالية أعلى. يُنصح بمراجعة مختص صحي ومناقشة الفحوصات التأكيدية المناسبة.",
+"advice":"نصائح وتوصيات","model":"تفاصيل النموذج","selected":"النموذج المختار","metrics":"مقاييس الاختبار المنفصل","accuracy":"الدقة","precision":"الإحكام","recall":"الاستدعاء","f1":"درجة F1","auc":"المساحة تحت منحنى ROC",
+"disclaimer":"حدود مهمة للنموذج","disclaimer_text":"هذا نموذج تعليمي وليس جهازًا طبيًا أو تشخيصًا. تحتوي بيانات التدريب البالغ عددها 768 سجلًا على نساء من أصول بيما بعمر 21 عامًا فأكثر. النسبة مُعايرة لهذه البيانات المحدودة، ولا تمثل احتمالًا شخصيًا أو توقعًا مستقبليًا مثبتًا لباقي الفئات السكانية. ناقش أي مخاوف صحية مع مختص مؤهل. وتصنيفات منخفض/متوسط/مرتفع حدود عرض توضيحية وليست حدودًا طبية.",
+"data_note":"تحتوي البيانات الأصلية على قياس الجلوكوز بعد ساعتين من اختبار تحمّل الجلوكوز، وليس سكر الصيام. تُعامل القيم الصفرية للجلوكوز والضغط وسُمك الجلد والإنسولين وBMI كقيم مفقودة ويُعوّض عنها أثناء التدريب.",
+"footer":"لا يحفظ التطبيق البيانات الصحية التي تدخلها في قاعدة بيانات.","records":"سجلًا","train":"تدريب","heldout":"اختبار منفصل","comparison":"مقارنة النماذج","error":"تعذر تحميل النموذج. تأكد من وجود data/diabetes.csv وتثبيت المكتبات المطلوبة.","unknown_help":"اترك القياس غير متوفر؛ سيعوّض النموذج عنه بوسيط بيانات التدريب.","inputs":"المدخلات المستخدمة في هذا التقدير","not_available":"غير متوفر"
+}}
 
-def clear_assessment():
-    for key in ("patient_data", "analysis_result", "demo_mode"):
-        st.session_state.pop(key, None)
+if "language" not in st.session_state: st.session_state.language = "en"
+if "page" not in st.session_state: st.session_state.page = "input"
+if "assessment" not in st.session_state: st.session_state.assessment = None
+_, language_col = st.columns([5,1])
+with language_col:
+    language = st.selectbox("Language / اللغة", ["en","ar"], index=0 if st.session_state.language=="en" else 1, format_func=lambda x: "English" if x=="en" else "العربية", label_visibility="collapsed")
+st.session_state.language = language
+t = T[language]
+rtl = "rtl" if language=="ar" else "ltr"
+st.markdown(f'<div class="hero" dir="{rtl}"><div class="eyebrow">{t["eyebrow"]}</div><h1>{t["title"]}</h1><p>{t["subtitle"]}</p></div>', unsafe_allow_html=True)
 
+@st.cache_resource(show_spinner="Preparing models..." if language=="en" else "جارٍ تجهيز النماذج...")
+def get_bundle():
+    return train_and_evaluate(DATA_PATH)
 
-def run_assessment(patient: dict, demo: bool = False):
-    st.session_state["patient_data"] = patient
-    st.session_state["analysis_result"] = analyze_data(patient)
-    st.session_state["demo_mode"] = demo
+try:
+    bundle = get_bundle()
+except Exception as exc:
+    st.error(t["error"]); st.exception(exc); st.stop()
 
+c1,c2 = st.columns(2)
+with c1:
+    if st.button("01 · "+t["input"], use_container_width=True):
+        st.session_state.page="input"; st.rerun()
+with c2:
+    if st.button("02 · "+t["results"], use_container_width=True, disabled=st.session_state.assessment is None):
+        st.session_state.page="results"; st.rerun()
 
-def demo_patient(profile: dict) -> dict:
-    """Build a complete synthetic patient profile for a selected demo result."""
-    height_m = float(profile["height"]) / 100.0
-    bmi = float(profile["weight"]) / (height_m ** 2)
-    return {
-        "age": int(profile["age"]),
-        "glucose": float(profile["glucose"]),
-        "glucose_type": "Fasting",
-        "bmi": round(bmi, 2),
-        "systolic_bp": int(profile["systolic"]),
-        "diastolic_bp": int(profile["diastolic"]),
-        "insulin": float(profile["insulin"]) if profile["insulin"] is not None else None,
-        "family_history": bool(profile["family_history"]),
+if st.session_state.page=="input":
+    st.markdown("### "+t["input"]); st.caption(t["intro"])
+    demos=[t["manual"],t["low_demo"],t["mid_demo"],t["high_demo"]]
+    choice=st.selectbox(t["demo"],demos)
+    examples={
+      t["low_demo"]:{"Pregnancies":1,"Glucose":92,"BloodPressure":68,"SkinThickness":24,"Insulin":90,"BMI":23.5,"DiabetesPedigreeFunction":.20,"Age":24},
+      t["mid_demo"]:{"Pregnancies":3,"Glucose":125,"BloodPressure":76,"SkinThickness":29,"Insulin":130,"BMI":31.0,"DiabetesPedigreeFunction":.55,"Age":35},
+      t["high_demo"]:{"Pregnancies":7,"Glucose":175,"BloodPressure":88,"SkinThickness":38,"Insulin":210,"BMI":39.0,"DiabetesPedigreeFunction":1.10,"Age":48},
     }
+    d=examples.get(choice,{"Pregnancies":1,"Glucose":110,"BloodPressure":70,"SkinThickness":25,"Insulin":100,"BMI":27.0,"DiabetesPedigreeFunction":.40,"Age":30})
+    with st.form("health_inputs"):
+      left,right=st.columns(2)
+      with left:
+        preg=st.number_input(t["preg"],0,20,int(d["Pregnancies"]),key=f"preg_{choice}")
+        glucose=st.number_input(t["glucose"],1.0,300.0,float(d["Glucose"]),key=f"glucose_{choice}")
+        bp=st.number_input(t["bp"],1.0,150.0,float(d["BloodPressure"]),key=f"bp_{choice}")
+        skin_missing=st.checkbox(t["unknown"]+" — "+t["skin"],key=f"skin_missing_{choice}")
+        skin=st.number_input(t["skin"],1.0,100.0,float(d["SkinThickness"]),key=f"skin_{choice}",disabled=skin_missing)
+      with right:
+        age=st.number_input(t["age"],21,100,int(d["Age"]),key=f"age_{choice}")
+        bmi=st.number_input(t["bmi"],10.0,70.0,float(d["BMI"]),key=f"bmi_{choice}")
+        insulin_missing=st.checkbox(t["unknown"]+" — "+t["insulin"],key=f"insulin_missing_{choice}")
+        insulin=st.number_input(t["insulin"],1.0,900.0,float(d["Insulin"]),key=f"insulin_{choice}",disabled=insulin_missing)
+        pedigree=st.number_input(t["pedigree"],0.0,3.0,float(d["DiabetesPedigreeFunction"]),step=.01,key=f"pedigree_{choice}",help=t["pedigree_help"])
+      submitted=st.form_submit_button(t["analyze"],use_container_width=True,type="primary")
+    st.caption(t["data_note"])
+    if submitted:
+      values={"Pregnancies":preg,"Glucose":glucose,"BloodPressure":bp,"SkinThickness":None if skin_missing else skin,"Insulin":None if insulin_missing else insulin,"BMI":bmi,"DiabetesPedigreeFunction":pedigree,"Age":age}
+      try:
+        probability=predict_probability(bundle,values); band,_=risk_band(probability)
+        st.session_state.assessment={"values":values,"probability":probability,"band":band}
+        st.session_state.page="results"; st.rerun()
+      except Exception as exc: st.error(str(exc))
+else:
+    result=st.session_state.assessment
+    if result is None: st.info(t["intro"]); st.stop()
+    band=result["band"]; probability=result["probability"]; color={"low":"#347B5B","moderate":"#B17A24","high":"#B94E3E"}[band]
+    st.markdown("### "+t["results"])
+    st.markdown(f'<div class="risk" dir="{rtl}"><div style="color:#718079">{t["estimated"]}</div><div class="risk-number" style="color:{color}">{probability*100:.1f}%</div><div style="display:inline-block;background:{color}18;color:{color};padding:.35rem .75rem;border-radius:99px;font-weight:700;margin:.5rem 0">{t[band]}</div><p>{t[band+"_sentence"]}</p></div>',unsafe_allow_html=True)
+    st.markdown("### "+t["advice"])
+    for item in recommendations(band,language):
+      with st.container(border=True):
+        st.markdown("**"+item["title"]+"**"); st.write(item["message"])
+    st.markdown("### "+t["inputs"])
+    values=result["values"]; cols=st.columns(2)
+    labels_ar={"Pregnancies":"عدد مرات الحمل","Glucose":"جلوكوز بعد ساعتين","BloodPressure":"ضغط الدم الانبساطي","SkinThickness":"سُمك ثنية الجلد","Insulin":"الإنسولين بعد ساعتين","BMI":"مؤشر كتلة الجسم","DiabetesPedigreeFunction":"مؤشر التاريخ العائلي","Age":"العمر"}
+    for i,feature in enumerate(FEATURES):
+      value=values[feature]
+      shown=t["not_available"] if value is None else str(value)
+      cols[i%2].metric(labels_ar[feature] if language=="ar" else FEATURE_LABELS[feature],shown)
+    st.markdown("### "+t["model"])
+    st.write("**"+t["selected"]+":** "+bundle["model_name"])
+    st.caption(f'{bundle["rows"]} {t["records"]} · {bundle["train_rows"]} {t["train"]} / {bundle["test_rows"]} {t["heldout"]}' if language=="ar" else f'{bundle["rows"]} records · {bundle["train_rows"]} train / {bundle["test_rows"]} held-out test')
+    st.markdown("**"+t["metrics"]+"**")
+    metric_list=[("accuracy",t["accuracy"]),("precision",t["precision"]),("recall",t["recall"]),("f1",t["f1"]),("roc_auc",t["auc"])]
+    metric_cols=st.columns(5)
+    for col,(key,label) in zip(metric_cols,metric_list): col.metric(label,f'{bundle["metrics"][key]*100:.1f}%')
+    with st.expander(t["comparison"] if language=="ar" else "Model comparison"):
+      for row in bundle["comparisons"]: st.write(f'{row["model"]} — CV ROC-AUC: {row["cv_roc_auc"]:.3f}')
+    st.warning(t["disclaimer_text"]); st.caption(t["data_note"])
+    if st.button(t["back"],use_container_width=True): st.session_state.page="input"; st.rerun()
 
-
-def load_demo_into_form(profile: dict) -> None:
-    """Update every visible input and run the real analysis engine."""
-    demo = demo_patient(profile)
-    st.session_state["input_age"] = demo["age"]
-    st.session_state["input_glucose"] = demo["glucose"]
-    st.session_state["input_height"] = float(profile["height"])
-    st.session_state["input_weight"] = float(profile["weight"])
-    st.session_state["input_systolic"] = demo["systolic_bp"]
-    st.session_state["input_diastolic"] = demo["diastolic_bp"]
-    st.session_state["input_family"] = "Yes" if demo["family_history"] else "No"
-    st.session_state["input_insulin_on"] = demo["insulin"] is not None
-    st.session_state["input_insulin"] = float(demo["insulin"] or 0.0)
-    run_assessment(demo, demo=True)
-
-
-# Initialize form state once. Demo buttons update these keys before widgets render.
-_FORM_DEFAULTS = {
-    "input_age": 35,
-    "input_glucose": 90.0,
-    "input_height": 170.0,
-    "input_weight": 65.0,
-    "input_systolic": 118,
-    "input_diastolic": 76,
-    "input_family": "No",
-    "input_insulin_on": False,
-    "input_insulin": 0.0,
-}
-for _key, _value in _FORM_DEFAULTS.items():
-    if _key not in st.session_state:
-        st.session_state[_key] = _value
-
-
-# Header and navigation
-left, right = st.columns([1.15, 2.2], vertical_alignment="center")
-with left:
-    st.markdown("""
-    <div class="brand"><div class="brand-icon">+</div><div>
-    <div class="brand-name">GlycoSense</div><div class="brand-sub">HEALTH INTELLIGENCE</div>
-    </div></div>""", unsafe_allow_html=True)
-with right:
-    page = st.radio("Main navigation", ["Analysis", "Rule Library", "About & Tests"],
-                    horizontal=True, label_visibility="collapsed")
-
-st.markdown("""
-<div class="hero"><div class="eyebrow">HEALTH INTELLIGENCE / 01</div>
-<h1>Your health, clearly understood.</h1>
-<p>A transparent educational review of diabetes-related indicators.
-Clear explanations, practical next steps, and no hidden scoring.</p></div>
-""", unsafe_allow_html=True)
-
-
-if page == "Analysis":
-    st.markdown('<div class="section-head"><h3>Patient assessment</h3><p>Enter the required information, or use a synthetic example below.</p></div>', unsafe_allow_html=True)
-    st.info("For glucose classification, use a fasting reading taken after at least 8 hours without calories. This educational project does not diagnose diabetes.")
-
-    st.markdown("**Quick demo · Try the three result categories**")
-    st.caption("Synthetic examples only. Select a result to run the actual analysis engine.")
-    demo_cols = st.columns(3)
-    demo_profiles = [
-        ("Negative", {
-            "age": 27, "glucose": 92.0, "height": 168.0, "weight": 63.0,
-            "systolic": 112, "diastolic": 72, "family_history": False,
-            "insulin": None,
-        }, "demo_negative"),
-        ("Moderate", {
-            "age": 43, "glucose": 112.0, "height": 174.0, "weight": 79.0,
-            "systolic": 132, "diastolic": 84, "family_history": True,
-            "insulin": 14.2,
-        }, "demo_moderate"),
-        ("Positive", {
-            "age": 59, "glucose": 138.0, "height": 161.0, "weight": 78.0,
-            "systolic": 146, "diastolic": 92, "family_history": True,
-            "insulin": 19.5,
-        }, "demo_positive"),
-    ]
-    for col, (label, profile, key) in zip(demo_cols, demo_profiles):
-        with col:
-            if st.button(f"View {label} example", key=key, use_container_width=True):
-                load_demo_into_form(profile)
-                st.rerun()
-
-    with st.container(border=True):
-        st.markdown("**01 · Personal indicators**")
-        c1, c2 = st.columns(2)
-        with c1:
-            age = st.number_input("Age (years)", min_value=20, max_value=120, step=1, key="input_age",
-                                  help="This project is scoped to adults aged 20 years and older.")
-        with c2:
-            glucose = st.number_input("Fasting glucose (mg/dL)", min_value=20.0, max_value=600.0,
-                                      step=1.0, format="%.1f", key="input_glucose")
-        st.markdown("---")
-        st.markdown("**02 · Body measurements**")
-        c1, c2 = st.columns(2)
-        with c1:
-            height = st.number_input("Height (cm)", min_value=100.0, max_value=230.0, step=0.5, key="input_height")
-        with c2:
-            weight = st.number_input("Weight (kg)", min_value=25.0, max_value=300.0, step=0.5, key="input_weight")
-        bmi = weight / ((height / 100.0) ** 2)
-        st.markdown(f"""
-        <div class="bmi-preview"><div><div class="bmi-label">AUTOMATIC BMI CALCULATION</div>
-        <div class="bmi-value">{bmi:.1f}</div><div class="bmi-note">Calculated from height and weight</div></div>
-        <div style="color:#2864dc;font-size:22px;font-weight:800">↗</div></div>
-        """, unsafe_allow_html=True)
-        st.markdown("---")
-        st.markdown("**03 · Clinical indicators**")
-        c1, c2 = st.columns(2)
-        with c1:
-            systolic = st.number_input("Systolic (mmHg)", min_value=50, max_value=300, step=1, key="input_systolic")
-        with c2:
-            diastolic = st.number_input("Diastolic (mmHg)", min_value=30, max_value=200, step=1, key="input_diastolic")
-        st.markdown("---")
-        st.markdown("**04 · Family history**")
-        family = st.radio("Parent or sibling with Type 2 diabetes?", ["No", "Yes"], horizontal=True, key="input_family")
-        with st.expander("＋ Optional information"):
-            insulin_on = st.checkbox("Include insulin value", key="input_insulin_on")
-            insulin = st.number_input("Insulin (µIU/mL)", min_value=0.0, max_value=1000.0,
-                                      step=0.1, disabled=not insulin_on, key="input_insulin")
-            st.caption("Insulin is displayed for context only; it does not change the glucose result.")
-        b1, b2 = st.columns([3, 1])
-        with b1:
-            analyze_clicked = st.button("Run health assessment →", type="primary", use_container_width=True)
-        with b2:
-            clear_clicked = st.button("Clear result", use_container_width=True)
-
-    if clear_clicked:
-        clear_assessment()
-        st.rerun()
-
-    if analyze_clicked:
-        patient = {
-            "age": int(age), "glucose": float(glucose), "glucose_type": "Fasting",
-            "bmi": round(bmi, 2), "systolic_bp": int(systolic),
-            "diastolic_bp": int(diastolic),
-            "insulin": float(insulin) if insulin_on else None,
-            "family_history": family == "Yes",
-        }
-        run_assessment(patient, demo=False)
-
-    if "analysis_result" in st.session_state and "patient_data" in st.session_state:
-        data = st.session_state["patient_data"]
-        result = st.session_state["analysis_result"]
-
-        if st.session_state.get("demo_mode", False):
-            notice, exit_col = st.columns([4, 1])
-            with notice:
-                st.info("Demo mode: synthetic example values, not real patient data.")
-            with exit_col:
-                if st.button("Exit demo", use_container_width=True):
-                    clear_assessment()
-                    st.session_state["input_age"] = 35
-                    st.session_state["input_glucose"] = 90.0
-                    st.session_state["input_height"] = 170.0
-                    st.session_state["input_weight"] = 65.0
-                    st.session_state["input_systolic"] = 118
-                    st.session_state["input_diastolic"] = 76
-                    st.session_state["input_family"] = "No"
-                    st.session_state["input_insulin_on"] = False
-                    st.session_state["input_insulin"] = 0.0
-                    st.rerun()
-
-        report = build_report(data, result)
-        st.markdown('<div class="section-head"><h3>Analysis overview</h3><p>Your result and the next practical step.</p></div>', unsafe_allow_html=True)
-
-        if not result.get("valid", False):
-            st.error("Analysis could not be completed.")
-            for error in result.get("errors", []):
-                st.write(f"• {error}")
-        else:
-            value = float(data["glucose"])
-            classification = result.get("classification", "")
-            if classification == "Low Indicator Level":
-                label, color, bg = "NEGATIVE", "#16845b", "#e8f7f0"
-                explain = "No high fasting-glucose indicator was detected by this project's thresholds."
-                tips = [
-                    "Continue balanced, varied meals and regular daily routines.",
-                    "Keep up suitable regular physical activity.",
-                    "Follow routine preventive checkups as advised by a healthcare professional.",
-                ]
-            elif classification == "Moderate Indicator Level":
-                label, color, bg = "MODERATE", "#a66a08", "#fff5df"
-                explain = "The fasting glucose reading is in the 100–125 mg/dL range."
-                tips = [
-                    "Discuss the result with a healthcare professional; ask whether repeat or additional testing is appropriate.",
-                    "Choose balanced meals and limit sugar-sweetened drinks.",
-                    "Build regular physical activity into your routine, as appropriate for your health.",
-                ]
-            elif classification == "High Indicator Level":
-                label, color, bg = "POSITIVE", "#c23f48", "#fff0f0"
-                explain = "The fasting glucose reading is 126 mg/dL or higher and needs clinical confirmation."
-                tips = [
-                    "Arrange a medical appointment to review the result and confirm it with appropriate laboratory testing.",
-                    "Do not start or change medication based on this app result.",
-                    "Ask a healthcare professional for an individual care plan.",
-                ]
-            else:
-                label, color, bg = "INSUFFICIENT DATA", "#63748b", "#eef2f7"
-                explain = str(result.get("summary", "The available information was insufficient for classification."))
-                tips = ["Review the entered information and discuss uncertain readings with a healthcare professional."]
-
-            st.markdown(f"""
-            <div class="result-shell"><div class="result-top">
-            <div class="result-kicker">FASTING GLUCOSE CLASSIFICATION</div>
-            <div class="result-pill" style="background:{bg};color:{color}">{label}</div></div>
-            <div class="result-value" style="color:{color}">{label.title()}</div>
-            <div class="result-explain">{explain}</div>
-            <div class="result-number">{value:g} <span style="color:#8491a4;font-weight:500">mg/dL fasting glucose</span></div>
-            </div>""", unsafe_allow_html=True)
-
-            if value < 70:
-                st.warning("Important: this reading is below 70 mg/dL. The project's below-100 category should not be interpreted as reassuring for a low reading. Seek medical advice, especially if you feel unwell.")
-            for warning in result.get("warnings", []):
-                if "below 70" not in str(warning).lower():
-                    st.warning(warning)
-
-            st.markdown('<div class="next-box"><div class="next-title">YOUR NEXT STEPS</div><ul>' +
-                        "".join(f"<li>{tip}</li>" for tip in tips) + "</ul></div>",
-                        unsafe_allow_html=True)
-            st.caption("NEGATIVE does not rule out diabetes. POSITIVE is an indicator needing clinical confirmation, not a diagnosis.")
-
-            st.markdown('<div class="section-head"><h3>Other health indicators</h3><p>Shown separately — these do not change the glucose classification.</p></div>', unsafe_allow_html=True)
-            indicators = result.get("indicators", {})
-            bmi_info = indicators.get("bmi", {})
-            bp_info = indicators.get("blood_pressure", {})
-            metrics = [
-                ("BODY MASS INDEX", f'{data["bmi"]:.1f}', bmi_info.get("classification", "Context only")),
-                ("BLOOD PRESSURE", f'{data["systolic_bp"]}/{data["diastolic_bp"]}', bp_info.get("classification", "Context only")),
-                ("FAMILY HISTORY", "Yes" if data["family_history"] else "No", "Context only"),
-            ]
-            cols = st.columns(3)
-            for col, (name, val, note) in zip(cols, metrics):
-                with col:
-                    st.markdown(f'<div class="metric-card"><div class="metric-name">{name}</div><div class="metric-value">{val}</div><div class="metric-note">{note}</div></div>', unsafe_allow_html=True)
-
-            with st.expander("View detailed analysis · Why this result appeared"):
-                st.write(report.get("summary", result.get("summary", "")))
-                for rule in report.get("triggered_rules", []):
-                    st.markdown(f'**{rule.get("rule_id", "Rule")} · {rule.get("name", "")}** — {rule.get("result", "")}')
-                    if rule.get("explanation"):
-                        st.caption(rule["explanation"])
-
-            with st.expander("Explore visual indicators and charts"):
-                tab1, tab2, tab3 = st.tabs(["Glucose range", "Other indicators", "Rule activity"])
-                with tab1:
-                    fig = glucose_reference_chart(data["glucose"], "Fasting")
-                    st.pyplot(fig, use_container_width=True)
-                    plt.close(fig)
-                with tab2:
-                    fig = indicator_bar_chart(data)
-                    st.pyplot(fig, use_container_width=True)
-                    plt.close(fig)
-                    fig = bmi_reference_chart(data["bmi"])
-                    st.pyplot(fig, use_container_width=True)
-                    plt.close(fig)
-                with tab3:
-                    fig = triggered_rules_chart(result)
-                    st.pyplot(fig, use_container_width=True)
-                    plt.close(fig)
-
-            with st.expander("Technical report · applicable rules and recommendations"):
-                triggered = report.get("triggered_rules", [])
-                if triggered:
-                    st.dataframe([{
-                        "Rule ID": r.get("rule_id", ""), "Rule": r.get("name", ""),
-                        "Indicator": r.get("indicator", ""), "Result": r.get("result", ""),
-                        "Explanation": r.get("explanation", ""), "Source": r.get("source", ""),
-                    } for r in triggered], use_container_width=True, hide_index=True)
-                else:
-                    st.caption("No triggered rules were returned for this assessment.")
-                st.markdown("**General recommendations**")
-                for item in report.get("recommendations", []):
-                    if isinstance(item, dict):
-                        st.write(f'• {item.get("text", item.get("recommendation", str(item)))}')
-                    else:
-                        st.write(f"• {item}")
-                st.caption(report.get("disclaimer", "Educational project only; not a medical diagnosis."))
-    else:
-        st.markdown("""
-        <div class="metric-card" style="margin-top:15px">
-        <div class="metric-name">READY TO ANALYZE</div>
-        <div style="font-size:17px;font-weight:800;color:#26364e;margin:7px 0">Your assessment will appear here</div>
-        <div class="metric-note">Complete the fields above, or choose one of the three demo examples.</div>
-        </div>""", unsafe_allow_html=True)
-
-
-elif page == "Rule Library":
-    st.markdown('<div class="section-head"><h3>Rule library</h3><p>Explore the logic behind the analysis.</p></div>', unsafe_allow_html=True)
-    st.info(f"This project declares {RULE_COUNT} rules. The dashboard does not modify their definitions or thresholds.")
-    categories = ["All"] + sorted({r["indicator"] for r in RULES})
-    category = st.selectbox("Filter rules by indicator", categories)
-    visible_rules = RULES if category == "All" else [r for r in RULES if r["indicator"] == category]
-    st.dataframe(visible_rules, use_container_width=True, hide_index=True)
-
-
-elif page == "About & Tests":
-    st.markdown('<div class="section-head"><h3>About GlycoSense</h3><p>Scope, methodology, and quality checks.</p></div>', unsafe_allow_html=True)
-    with st.container(border=True):
-        st.markdown("**How it works**")
-        st.write(
-            "- Rule-based educational analysis; no machine learning, weighted score, or probability.\n"
-            "- Fasting glucose is the only value used for the final glucose classification.\\n"
-            "- BMI is calculated from height and weight and reported independently.\n"
-            "- Blood pressure, age, and family history are contextual indicators.\n"
-            "- Insulin is optional and display-only.\n"
-            "- The project is scoped to adults aged 20 years and older."
-        )
-    with st.expander("Synthetic demonstration data"):
-        st.caption("Artificial examples only — not population prevalence or clinical evidence.")
-        fig = synthetic_demo_chart()
-        st.pyplot(fig, use_container_width=True)
-        plt.close(fig)
-    with st.expander("Automated test cases"):
-        rows = run_test_case_table()
-        st.dataframe(rows, use_container_width=True, hide_index=True)
-        passed = sum(1 for row in rows if row["Status"] == "PASS")
-        st.metric("Test cases passed", f"{passed} / {len(rows)}")
-
-
-st.markdown('<div class="footer-line">DIABETES RISK ANALYSIS · EDUCATIONAL PROJECT · TRANSPARENT RULE-BASED ENGINE</div>', unsafe_allow_html=True)
+st.divider(); st.caption(t["footer"])
