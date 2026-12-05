@@ -167,7 +167,15 @@ transition:transform 380ms var(--spring),filter 120ms,background 180ms;
 @keyframes hl-count-int{to{--ip:var(--target-int)}}
 @keyframes hl-count-dec{0%,50%{--dp:0}to{--dp:var(--target-dec)}}
 .hl-count{animation:hl-count-int 2s var(--count) 650ms forwards,hl-count-dec 800ms var(--count) 1850ms forwards}
-[dir="rtl"] .stApp,[dir="rtl"] .block-container{font-family:var(--font-ar)}
+.stApp:has(.hl-rtl-marker.rtl){direction:rtl;font-family:var(--font-ar)}
+.stApp:has(.hl-rtl-marker.rtl) [data-testid="stHorizontalBlock"]{direction:rtl}
+.stApp:has(.hl-rtl-marker.rtl) *{letter-spacing:0!important}
+.stApp:has(.hl-rtl-marker.rtl) .hl-top,.stApp:has(.hl-rtl-marker.rtl) .hl-step{direction:rtl}
+.stApp:has(.hl-rtl-marker.rtl) .hl-prob,.stApp:has(.hl-rtl-marker.rtl) .hl-chip b,.stApp:has(.hl-rtl-marker.rtl) .num,.stApp:has(.hl-rtl-marker.rtl) .unit,.stApp:has(.hl-rtl-marker.rtl) .val{direction:ltr;unicode-bidi:isolate}
+.stApp:has(.hl-rtl-marker.rtl) .hl-track{flex-direction:row-reverse}
+.stApp:has(.hl-rtl-marker.rtl) .hl-zone-labels{flex-direction:row-reverse}
+.stApp:has(.hl-rtl-marker.rtl) .hl-knob{left:auto;right:var(--p);transform:translateX(50%)}
+.stApp:has(.hl-rtl-marker.rtl) .hl-result.hl-enter .hl-knob{right:0;animation:hl-knob-rtl 1500ms var(--spring) 750ms forwards}
 [dir="rtl"] *{letter-spacing:0!important}
 [dir="rtl"] [data-testid="stHorizontalBlock"]{direction:rtl}
 [dir="rtl"] .hl-top,[dir="rtl"] .hl-step{direction:rtl}
@@ -227,7 +235,7 @@ T = {
 "disclaimer":"حدود مهمة للنموذج","disclaimer_text":"هذا نموذج تعليمي وليس جهازًا طبيًا أو تشخيصًا. تحتوي بيانات التدريب البالغ عددها 768 سجلًا على نساء من أصول بيما بعمر 21 عامًا فأكثر. النسبة مُعايرة لهذه البيانات المحدودة، ولا تمثل احتمالًا شخصيًا أو توقعًا مستقبليًا مثبتًا لباقي الفئات السكانية. ناقش أي مخاوف صحية مع مختص مؤهل. وتصنيفات منخفض/متوسط/مرتفع حدود عرض توضيحية وليست حدودًا طبية.",
 "data_note":"تحتوي البيانات الأصلية على قياس الجلوكوز بعد ساعتين من اختبار تحمّل الجلوكوز، وليس سكر الصيام. تُعامل القيم الصفرية للجلوكوز والضغط وسُمك الجلد والإنسولين وBMI كقيم مفقودة ويُعوّض عنها أثناء التدريب.",
 "footer":"لا يحفظ التطبيق البيانات الصحية التي تدخلها في قاعدة بيانات.","records":"سجلًا","train":"تدريب","heldout":"اختبار منفصل","comparison":"مقارنة النماذج","error":"تعذر تحميل النموذج. تأكد من وجود data/diabetes.csv وتثبيت المكتبات المطلوبة.","unknown_help":"اترك القياس غير متوفر؛ سيعوّض النموذج عنه بوسيط بيانات التدريب.","inputs":"المدخلات المستخدمة في هذا التقدير","not_available":"غير متوفر",
-"loading":"جارٍ تحليل البيانات…","not_diagnosis":"هذا ليس تشخيصًا.","try_again":"إعادة المحاولة","edit_answers":"تعديل إجاباتي","error_title":"تعذّر إكمال التحليل","error_body":"لم يتم حفظ معلوماتك. يُرجى المحاولة مرة أخرى.","ready":"جاهزة","entered":"مدخلة","zone_caption":"نطاقات توضيحية وليست حدودًا طبية","step_one":"1 · البيانات الصحية","step_two":"2 · النتيجة","next_steps":"ما الخطوة التالية؟","back_results":"العودة إلى النتيجة"
+"loading":"جارٍ تحليل البيانات…","not_diagnosis":"هذا ليس تشخيصًا.","try_again":"إعادة المحاولة","edit_answers":"تعديل إجاباتي","error_title":"تعذّر إكمال التحليل","error_body":"لم يتم حفظ معلوماتك. يُرجى المحاولة مرة أخرى.","ready":"جاهزة","entered":"مدخلة","zone_caption":"نطاقات توضيحية وليست حدودًا طبية","step_one":"1 · البيانات الصحية","step_two":"2 · النتيجة","next_steps":"نصائح وتوصيات","back_results":"نتيجتك"
 }
 }
 
@@ -341,7 +349,7 @@ t = T[lang]
 rtl = lang == "ar"
 top_left, top_right = st.columns([4,1], vertical_alignment="center")
 with top_left:
-    st.markdown('<div class="hl-brand"><i class="hl-dot"></i>Diabetes Risk Analysis</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="hl-brand"><i class="hl-dot"></i>{t["title"]}</div>', unsafe_allow_html=True)
 with top_right:
     if hasattr(st, "segmented_control"):
         st.segmented_control(
@@ -358,6 +366,7 @@ with top_right:
 lang = st.session_state.language
 t = T[lang]
 rtl = lang == "ar"
+st.markdown(f'<div class="hl-rtl-marker {"rtl" if rtl else "ltr"}"></div>',unsafe_allow_html=True)
 
 is_results_step = st.session_state.page in ("loading","results","recommendations","error")
 st.markdown(f'<div class="hl-stepper-marker {"results" if is_results_step else "input"}"></div>',unsafe_allow_html=True)
@@ -472,7 +481,7 @@ if st.session_state.page == "input":
                         unsafe_allow_html=True,
                     )
     ready = entered == 8 and not invalid_keys
-    status_text = (f"{entered} من 8 {t['ready']}" if ready else f"{entered} من 8 {t['entered']}") if rtl else (f"{entered} of 8 {t['ready']}" if ready else f"{entered} of 8 {t['entered']}")
+    status_text = (f"{entered} / 8 {t['ready']}" if ready else f"{entered} / 8 {t['entered']}") if rtl else (f"{entered} of 8 {t['ready']}" if ready else f"{entered} of 8 {t['entered']}")
     progress_class = "ready" if ready else ""
     progress = entered / 8 * 100
     with st.container():
