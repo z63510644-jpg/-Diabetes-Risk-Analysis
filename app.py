@@ -219,22 +219,25 @@ def apply_profile():
     st.session_state.insulin_missing = False
 
 language_options = ["en","ar"]
-if hasattr(st, "segmented_control"):
-    st.session_state.language = st.segmented_control(
-        "Language / اللغة", language_options, default=st.session_state.language,
-        format_func=lambda x: "EN" if x=="en" else "عربي", key="language_control",
-        label_visibility="collapsed",
-    )
-else:
-    st.session_state.language = st.radio(
-        "Language / اللغة", language_options, horizontal=True,
-        index=language_options.index(st.session_state.language),
-        format_func=lambda x: "EN" if x=="en" else "عربي", label_visibility="collapsed",
-    )
+top_left, top_right = st.columns([4,1], vertical_alignment="center")
+with top_left:
+    st.markdown('<div class="hl-brand"><i class="hl-dot"></i>Diabetes Risk Analysis</div>', unsafe_allow_html=True)
+with top_right:
+    if hasattr(st, "segmented_control"):
+        st.session_state.language = st.segmented_control(
+            "Language / اللغة", language_options, default=st.session_state.language,
+            format_func=lambda x: "EN" if x=="en" else "عربي", key="language_control",
+            label_visibility="collapsed",
+        )
+    else:
+        st.session_state.language = st.radio(
+            "Language / اللغة", language_options, horizontal=True,
+            index=language_options.index(st.session_state.language),
+            format_func=lambda x: "EN" if x=="en" else "عربي", label_visibility="collapsed",
+        )
 lang = st.session_state.language
 t = T[lang]
 rtl = lang == "ar"
-st.markdown(f'<div dir="{"rtl" if rtl else "ltr"}" class="hl-top"><div class="hl-brand"><i class="hl-dot"></i>Diabetes Risk Analysis</div><div></div></div>', unsafe_allow_html=True)
 
 step_active = "results" if st.session_state.page == "results" else "input"
 st.markdown(
