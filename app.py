@@ -184,6 +184,7 @@ transition:transform 380ms var(--spring),filter 120ms,background 180ms;
 [dir="rtl"] [data-testid="stSlider"]{direction:rtl}
 [data-testid="stVerticalBlock"]:has(>.element-container .hl-bottom-marker){position:sticky;bottom:0;z-index:10;background:rgba(245,245,247,.94);backdrop-filter:blur(18px);padding:10px 0;border-top:1px solid var(--sep)}
 .status-label{font-size:14px;font-weight:600;color:var(--t2)}
+.st-key-next_steps_button [data-testid="stBaseButton-secondary"]{min-height:44px;height:44px}
 @property --ip{syntax:"<integer>";inherits:false;initial-value:0}
 @property --dp{syntax:"<integer>";inherits:false;initial-value:0}
 .hl-count{counter-reset:ip var(--ip) dp var(--dp);position:relative;direction:ltr;unicode-bidi:isolate}
@@ -684,7 +685,7 @@ else:
                         f'<p class="hl-rec-body">{item["message"]}</p>',
                         unsafe_allow_html=True,
                     )
-        if st.button(t["next_steps"],type="secondary",use_container_width=True):
+        if st.button(t["next_steps"],type="secondary",use_container_width=True,key="next_steps_button"):
             st.session_state.page="recommendations"
             st.session_state.recommendation_view=True
             st.rerun()
