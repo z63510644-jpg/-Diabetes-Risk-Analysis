@@ -495,6 +495,7 @@ if st.session_state.page == "input":
     for i,(feature,key,minimum,maximum,step,unit) in enumerate(FEATURES_UI):
         with columns[i%4]:
             with st.container(border=True):
+                unit_display = "بالسنوات" if rtl and feature == "Age" else unit
                 missing = key in ("skin","insulin") and (
                     st.toggle(t["unknown"],key="skin_missing" if key=="skin" else "insulin_missing")
                     if hasattr(st,"toggle") else
@@ -508,7 +509,7 @@ if st.session_state.page == "input":
                     with value_col:
                         st.markdown('<div class="hl-value" style="color:var(--ph)">–</div>',unsafe_allow_html=True)
                     with unit_col:
-                        st.markdown(f'<div class="hl-unit">{unit}</div>',unsafe_allow_html=True)
+                        st.markdown(f'<div class="hl-unit">{unit_display}</div>',unsafe_allow_html=True)
                 else:
                     value_col,unit_col=st.columns([3,1],vertical_alignment="center")
                     with value_col:
@@ -690,7 +691,7 @@ else:
         with st.container(border=True):
             st.markdown(f"**{t['inputs']}**")
             values=result["values"]
-            unit_by_feature={feature:unit for feature,key,minimum,maximum,step,unit in FEATURES_UI}
+            unit_by_feature={feature:("بالسنوات" if rtl and feature=="Age" else unit) for feature,key,minimum,maximum,step,unit in FEATURES_UI}
             chips=[]
             for feature in FEATURES:
                 value=values[feature]
