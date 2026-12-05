@@ -219,13 +219,19 @@ div.stButton>button,[data-testid="stBaseButton-primary"],[data-testid="stBaseBut
 }
 @media(prefers-reduced-motion:reduce){
 *,*::before,*::after{animation-duration:150ms!important;animation-delay:0ms!important;transition-duration:150ms!important}
-.hl-enter{animation-name:hl-fade}
-.hl-spinner{animation:hl-pulse 1s ease-in-out infinite alternate}@keyframes hl-pulse{from{opacity:.45}to{opacity:1}}
+.hl-enter,.hl-screen-enter,.hl-result.hl-enter{animation-name:hl-fade!important;transform:none!important}
+.hl-result.hl-enter .hl-pill,.hl-result.hl-enter .hl-zone.on,.hl-fill{animation-name:hl-fade!important}
+.hl-result.hl-enter .hl-knob{animation:none!important;left:var(--p)}
+.hl-spinner{animation:hl-pulse 1s ease-in-out infinite alternate}
+.hl-skeleton{animation:hl-pulse 1s ease-in-out infinite alternate;background-position:0 0}
 .hl-count::after{content:attr(data-final)}.hl-count{animation:none}
 .hl-prob{animation:none}
 .hl-knob{animation:none;left:var(--p)}
-[dir="rtl"] .hl-knob{left:auto;right:var(--p)}
+[dir="rtl"] .hl-knob,.stApp:has(.hl-rtl-marker.rtl) .hl-knob{left:auto;right:var(--p)}
+[data-testid^="stBaseButton"]:active{transform:none!important;filter:none!important}
+.hl-invalid-marker{animation:none!important}
 }
+@keyframes hl-pulse{from{opacity:.45}to{opacity:1}}
 @keyframes hl-fade{from{opacity:0}to{opacity:1}}
 </style>
 """
