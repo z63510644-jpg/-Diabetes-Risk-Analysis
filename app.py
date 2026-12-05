@@ -76,7 +76,7 @@ transition:transform 380ms var(--spring),filter 120ms,background 180ms;
 [data-testid="stSegmentedControl"]{background:var(--fill);border-radius:999px;padding:3px}
 [data-testid="stSegmentedControl"] button{border-radius:999px!important;font-weight:600}
 [data-testid="stRadio"] [role="radiogroup"]{gap:4px}
-.hl-result{background:var(--surface);border-radius:28px;padding:36px;box-shadow:var(--sh1);height:508px;min-height:508px;position:relative;overflow:hidden}
+.hl-result{background:var(--surface);border-radius:28px;padding:36px;box-shadow:var(--sh1);height:508px;min-height:508px;position:relative;overflow:hidden;animation:hl-enter 500ms var(--spring) 400ms both}
 .hl-result.lvl-low{--c:var(--low);--ct:var(--low-t);--cb:var(--low-bg)}
 .hl-result.lvl-mod{--c:var(--mod);--ct:var(--mod-t);--cb:var(--mod-bg)}
 .hl-result.lvl-high{--c:var(--high);--ct:var(--high-t);--cb:var(--high-bg)}
@@ -101,12 +101,16 @@ transition:transform 380ms var(--spring),filter 120ms,background 180ms;
 .hl-zone-labels .on{color:var(--ct)}
 .hl-caption{font-size:12px;color:var(--t3);margin-top:10px}
 .hl-rec-title{font-size:19px;line-height:24px;font-weight:600;color:var(--t1);margin:0 0 8px}
+[data-testid="stVerticalBlockBorderWrapper"]:has(.hl-rec-title){height:150px;min-height:150px;padding:24px 26px}
 .hl-rec-body{font-size:15px;line-height:22px;color:var(--t2);margin:0}
 .hl-inputs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .hl-chip{background:var(--fill);border-radius:12px;padding:6px 12px;font-size:13px;color:var(--t2)}
 .hl-chip b{color:var(--t1);direction:ltr;unicode-bidi:isolate}
-.hl-disclaimer{background:var(--neu-bg);border-radius:18px;padding:18px 24px;color:var(--t1);font-size:15px;line-height:22px;margin-top:24px}
-.hl-disclaimer b{color:var(--neu-t)}
+.hl-disclaimer{background:var(--cb,var(--neu-bg));border-radius:18px;padding:18px 24px;color:var(--t1);font-size:15px;line-height:22px;margin-top:24px}
+.hl-disclaimer b{color:var(--ct,var(--neu-t))}
+.hl-disclaimer.lvl-low{--ct:var(--low-t);--cb:var(--low-bg)}
+.hl-disclaimer.lvl-mod{--ct:var(--mod-t);--cb:var(--mod-bg)}
+.hl-disclaimer.lvl-high{--ct:var(--high-t);--cb:var(--high-bg)}
 .hl-footer{font-size:12px;color:var(--t3);text-align:center;margin-top:20px}
 .hl-skeleton{background:linear-gradient(90deg,#EEEEF1 0%,#F7F7FA 50%,#EEEEF1 100%);background-size:300% 100%;border-radius:12px;animation:hl-shimmer 3.33s linear infinite}
 @keyframes hl-shimmer{from{background-position:300% 0}to{background-position:0 0}}
@@ -118,18 +122,29 @@ transition:transform 380ms var(--spring),filter 120ms,background 180ms;
 .hl-error-icon{width:72px;height:72px;border-radius:50%;background:var(--neu-bg);color:var(--neu-t);font-size:40px;font-weight:700;display:grid;place-items:center;margin:0 auto 20px}
 .hl-rec-row{height:84px;display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:24px;padding:0 28px;box-shadow:var(--sh1);margin-bottom:12px}
 .hl-rec-num{width:40px;height:40px;flex:0 0 40px;border-radius:50%;background:var(--acc-t);color:var(--acc);display:grid;place-items:center;font-size:18px;font-weight:700}
-.hl-rec-tag{margin-inline-start:auto;padding:6px 12px;border-radius:999px;background:var(--fill);color:var(--t2);font-size:13px;font-weight:600;white-space:nowrap}
+.hl-rec-tag{margin-inline-start:auto;padding:6px 12px;border-radius:999px;background:var(--fill);color:var(--t2);font-size:13px;font-weight:600;white-space:nowrap}.hl-rec-tag.first{background:var(--cb);color:var(--ct)}
 .hl-bottom{position:sticky;bottom:0;z-index:10;background:rgba(245,245,247,.94);backdrop-filter:blur(18px);padding:10px 0;border-top:1px solid var(--sep)}
 .hl-status{font-size:14px;color:var(--t2);font-weight:500}
 .hl-progress{height:4px;background:var(--fill);border-radius:9px;overflow:hidden;margin-top:8px}
 .hl-progress>span{display:block;height:4px;background:var(--acc)}
 .hl-progress.ready>span{background:var(--low)}
+.hl-bottom-marker{display:none}
+[data-testid="stVerticalBlock"]:has(>.element-container .hl-bottom-marker){position:sticky;bottom:0;z-index:10;background:rgba(245,245,247,.94);backdrop-filter:blur(18px);padding:10px 0;border-top:1px solid var(--sep)}
+.status-label{font-size:14px;font-weight:600;color:var(--t2)}
+@property --ip{syntax:"<integer>";inherits:false;initial-value:0}
+@property --dp{syntax:"<integer>";inherits:false;initial-value:0}
+.hl-count{counter-reset:ip var(--ip) dp var(--dp);position:relative;direction:ltr;unicode-bidi:isolate}
+.hl-count::after{content:counter(ip) "." counter(dp) "%"}
+.hl-count .hl-final{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@keyframes hl-count-int{to{--ip:var(--target-int)}}
+@keyframes hl-count-dec{0%,50%{--dp:0}to{--dp:var(--target-dec)}}
+.hl-count{animation:hl-count-int 2s var(--count) 250ms forwards,hl-count-dec 800ms var(--count) 1450ms forwards}
 [dir="rtl"] .stApp,[dir="rtl"] .block-container{font-family:var(--font-ar)}
 [dir="rtl"] *{letter-spacing:0!important}
 [dir="rtl"] [data-testid="stHorizontalBlock"]{direction:rtl}
 [dir="rtl"] .hl-top,[dir="rtl"] .hl-step{direction:rtl}
 [dir="rtl"] .hl-prob,[dir="rtl"] .hl-chip b,[dir="rtl"] .num,[dir="rtl"] .unit,[dir="rtl"] .val{direction:ltr;unicode-bidi:isolate}
-[dir="rtl"] .hl-track{flex-direction:row-reverse}
+[dir="rtl"] .hl-track{flex-direction:row-reverse}[dir="rtl"] .hl-zone-labels{flex-direction:row-reverse}
 [dir="rtl"] .hl-knob{left:auto;right:0;transform:translateX(50%);animation-name:hl-knob-rtl}
 @keyframes hl-knob-rtl{to{right:var(--p)}}
 @media(max-width:760px){
@@ -148,7 +163,8 @@ div.stButton>button,[data-testid="stBaseButton-primary"],[data-testid="stBaseBut
 @media(prefers-reduced-motion:reduce){
 *,*::before,*::after{animation-duration:150ms!important;animation-delay:0ms!important;transition-duration:150ms!important}
 .hl-enter{animation-name:hl-fade}
-.hl-spinner{animation:none;opacity:.7}
+.hl-spinner{animation:hl-pulse 1s ease-in-out infinite alternate}@keyframes hl-pulse{from{opacity:.45}to{opacity:1}}
+.hl-count::after{content:attr(data-final)}.hl-count{animation:none}
 .hl-prob{animation:none}
 .hl-knob{animation:none;left:var(--p)}
 [dir="rtl"] .hl-knob{left:auto;right:var(--p)}
@@ -334,7 +350,7 @@ def get_bundle():
 
 def render_disclaimer():
     st.markdown(
-        f'<div class="hl-disclaimer" dir="{"rtl" if rtl else "ltr"}"><b>{t["not_diagnosis"]}</b> {t["disclaimer_text"]}</div>',
+        f'<div class="hl-disclaimer lvl-{{"low":"low","moderate":"mod","high":"high"}[st.session_state.assessment["band"]]}" dir="{"rtl" if rtl else "ltr"}"><b>{t["not_diagnosis"]}</b> {t["disclaimer_text"]}</div>',
         unsafe_allow_html=True,
     )
 
@@ -519,12 +535,12 @@ else:
     band=result["band"]
     probability=float(result["probability"])
     pct=probability*100
-    band_class={"low":"lvl-low","moderate":"mod","high":"high"}[band]
+    band_class={"low":"lvl-low","moderate":"lvl-mod","high":"lvl-high"}[band]
     active_zone={"low":"low","moderate":"mod","high":"high"}[band]
     low_edge=find_band_boundary("low","moderate")
     high_edge=find_band_boundary("moderate","high")
     st.markdown(f'<div dir="{"rtl" if rtl else "ltr"}"><h1>{t["results"]}</h1><p class="hl-sub">{t["subtitle"]}</p></div>',unsafe_allow_html=True)
-    left,right=st.columns([1,1.05],gap="large")
+    left,right=st.columns([0.69,1],gap="large")
     with left:
         countup = st.session_state.countup_enabled
         integer_part=int(pct)
@@ -563,7 +579,7 @@ else:
                         f'<p class="hl-rec-body">{item["message"]}</p>',
                         unsafe_allow_html=True,
                     )
-        if st.button(t["advice"],type="secondary",use_container_width=True):
+        if st.button(t["next_steps"],type="secondary",use_container_width=True):
             st.session_state.page="recommendations"
             st.session_state.recommendation_view=True
             st.rerun()
