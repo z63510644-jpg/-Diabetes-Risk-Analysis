@@ -570,9 +570,9 @@ elif st.session_state.page == "recommendations":
         f'<div class="hl-prob" style="font-size:64px;line-height:1">{pct:.1f}%</div>'
         f'<span class="hl-pill" style="opacity:1;animation:none">{t[band]}</span>'
         f'<div class="hl-meter" style="position:relative;inset:auto;flex:1;margin:0;--p:{pct:.1f}%;--wlow:{low_edge}%;--wmod:{high_edge-low_edge}%;--whigh:{100-high_edge}%">'
-        f'<div class="hl-track"><div class="hl-zone low {"on" if active_zone=="low" else ""}" style="width:{low_edge}%"></div>'
+        f'<div class="hl-track"><div class="hl-zone low {"on" if active_zone=="low" else ""}" style="flex:{low_edge} 1 0"></div>'
         f'<div class="hl-zone mod {"on" if active_zone=="moderate" else ""}" style="flex:{high_edge-low_edge} 1 0"></div>'
-        f'<div class="hl-zone high {"on" if active_zone=="high" else ""}" style="width:{100-high_edge}%"></div></div>'
+        f'<div class="hl-zone high {"on" if active_zone=="high" else ""}" style="flex:{100-high_edge} 1 0"></div></div>'
         f'<div class="hl-knob" style="{"right" if rtl else "left"}:{pct}%"></div></div></div>',
         unsafe_allow_html=True,
     )
