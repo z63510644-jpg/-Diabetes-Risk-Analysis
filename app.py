@@ -163,6 +163,16 @@ transition:transform 380ms var(--spring),filter 120ms,background 180ms;
 @keyframes hl-slide-in-rtl{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:translateX(0)}}
 .hl-fill{display:block;height:1px;animation:hl-fill-in 500ms var(--spring) calc(420ms + var(--i,0)*55ms) both}
 @keyframes hl-fill-in{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+[data-testid="stVerticalBlockBorderWrapper"]:has(.hl-fill) [data-testid="stNumberInput"],
+[data-testid="stVerticalBlockBorderWrapper"]:has(.hl-fill) [data-testid="stSlider"] [role="slider"]{animation:hl-fill-in 500ms var(--spring) 420ms both}
+[data-testid="stVerticalBlockBorderWrapper"]:has(.hl-fill[style*="--i:1"]) [data-testid="stNumberInput"],[data-testid="stVerticalBlockBorderWrapper"]:has(.hl-fill[style*="--i:1"]) [data-testid="stSlider"] [role="slider"]{animation-delay:475ms}
+[data-testid="stVerticalBlockBorderWrapper"]:has(.hl-fill[style*="--i:2"]) [data-testid="stNumberInput"],[data-testid="stVerticalBlockBorderWrapper"]:has(.hl-fill[style*="--i:2"]) [data-testid="stSlider"] [role="slider"]{animation-delay:530ms}
+[data-testid="stVerticalBlockBorderWrapper"]:has(.hl-fill[style*="--i:3"]) [data-testid="stNumberInput"],[data-testid="stVerticalBlockBorderWrapper"]:has(.hl-fill[style*="--i:3"]) [data-testid="stSlider"] [role="slider"]{animation-delay:585ms}
+[data-testid="stVerticalBlockBorderWrapper"]:has(.hl-fill[style*="--i:4"]) [data-testid="stNumberInput"],[data-testid="stVerticalBlockBorderWrapper"]:has(.hl-fill[style*="--i:4"]) [data-testid="stSlider"] [role="slider"]{animation-delay:640ms}
+[data-testid="stVerticalBlockBorderWrapper"]:has(.hl-fill[style*="--i:5"]) [data-testid="stNumberInput"],[data-testid="stVerticalBlockBorderWrapper"]:has(.hl-fill[style*="--i:5"]) [data-testid="stSlider"] [role="slider"]{animation-delay:695ms}
+[data-testid="stVerticalBlockBorderWrapper"]:has(.hl-fill[style*="--i:6"]) [data-testid="stNumberInput"],[data-testid="stVerticalBlockBorderWrapper"]:has(.hl-fill[style*="--i:6"]) [data-testid="stSlider"] [role="slider"]{animation-delay:750ms}
+[data-testid="stVerticalBlockBorderWrapper"]:has(.hl-fill[style*="--i:7"]) [data-testid="stNumberInput"],[data-testid="stVerticalBlockBorderWrapper"]:has(.hl-fill[style*="--i:7"]) [data-testid="stSlider"] [role="slider"]{animation-delay:805ms}
+
 [data-testid="stSlider"] [data-baseweb="slider"]>div>div{transition:width 500ms var(--spring)}
 [data-testid="stSlider"]:has([aria-disabled="true"]){opacity:.4}
 [data-testid="stToggle"] button:focus-visible,[data-testid="stCheckbox"] input:focus-visible{outline:4px solid var(--ring);outline-offset:2px}
@@ -220,7 +230,7 @@ div.stButton>button,[data-testid="stBaseButton-primary"],[data-testid="stBaseBut
 @media(prefers-reduced-motion:reduce){
 *,*::before,*::after{animation-duration:150ms!important;animation-delay:0ms!important;transition-duration:150ms!important}
 .hl-enter,.hl-screen-enter,.hl-result.hl-enter{animation-name:hl-fade!important;transform:none!important}
-.hl-result.hl-enter .hl-pill,.hl-result.hl-enter .hl-zone.on,.hl-fill{animation-name:hl-fade!important}
+.hl-result.hl-enter .hl-pill,.hl-result.hl-enter .hl-zone.on,.hl-fill,[data-testid="stVerticalBlockBorderWrapper"]:has(.hl-fill) [data-testid="stNumberInput"],[data-testid="stVerticalBlockBorderWrapper"]:has(.hl-fill) [data-testid="stSlider"] [role="slider"]{animation-name:hl-fade!important}
 .hl-result.hl-enter .hl-knob{animation:none!important;left:var(--p)}
 .hl-spinner{animation:hl-pulse 1s ease-in-out infinite alternate}
 .hl-skeleton{animation:hl-pulse 1s ease-in-out infinite alternate;background-position:0 0}
