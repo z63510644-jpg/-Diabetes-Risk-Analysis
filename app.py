@@ -289,6 +289,15 @@ div.stButton>button,[data-testid="stBaseButton-primary"],[data-testid="stBaseBut
   .hl-bottom-marker~[data-testid="stHorizontalBlock"]{gap:8px}
 }
 
+
+/* Progressive count-up: keep the exact value visible where animation is unsupported. */
+.hl-count{animation:none}
+.hl-count::after{content:attr(data-final)}
+@supports (animation-timeline:auto){
+  .hl-count{animation:hl-count-int 2s var(--count) 650ms forwards,hl-count-dec 800ms var(--count) 1850ms forwards}
+  .hl-count::after{content:counter(ip) "." counter(dp) "%"}
+}
+
 </style>
 """
 
