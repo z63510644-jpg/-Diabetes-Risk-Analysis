@@ -202,6 +202,11 @@ for feature, key, low, high, step, unit in FEATURES_UI:
         st.session_state[key] = EXAMPLES["manual"][feature]
 for key in ("skin_missing","insulin_missing"):
     if key not in st.session_state: st.session_state[key] = False
+for feature, key, low, high, step, unit in FEATURES_UI:
+    if f"touched_{key}" not in st.session_state: st.session_state[f"touched_{key}"] = False
+
+def mark_field_touched(key):
+    st.session_state[f"touched_{key}"] = True
 
 def apply_profile():
     selected = st.session_state.profile_choice
@@ -209,6 +214,7 @@ def apply_profile():
         return
     for feature, key, low, high, step, unit in FEATURES_UI:
         st.session_state[key] = EXAMPLES[selected][feature]
+    st.session_state[f"touched_{key}"] = True
     st.session_state.skin_missing = False
     st.session_state.insulin_missing = False
 
@@ -289,6 +295,8 @@ if st.session_state.page == "input":
                 )
                 if missing:
                     st.markdown(f'<div class="hl-value" style="font-size:21px;color:var(--t3)">{t["not_available"]}</div>',unsafe_allow_html=True)
+                elif not st.session_state[f"touched_{key}"]:
+                    st.markdown('<div class="hl-value" style="color:var(--ph)">–</div>',unsafe_allow_html=True)
                 else:
                     value=st.session_state[key]
                     shown=f"{value:g}" if isinstance(value,float) else str(value)
@@ -297,9 +305,15 @@ if st.session_state.page == "input":
                     FIELD_LABEL[lang][feature],min_value=minimum,max_value=maximum,
                     value=st.session_state[key],step=step,key=key,
                     disabled=bool(missing),label_visibility="collapsed",
+                    on_change=mark_field_touched,args=(key,),
                 )
-    entered=8
-    ready=not (st.session_state.skin_missing and st.session_state.insulin_missing and False)
+    entered=sum(
+        bool(st.session_state[f"touched_{key}"])
+        or (key=="skin" and st.session_state.skin_missing)
+        or (key=="insulin" and st.session_state.insulin_missing)
+        for feature,key,minimum,maximum,step,unit in FEATURES_UI
+    )
+    ready=entered==8
     status_text=f"{entered} of 8 {t['ready']}" if ready else f"{entered} of 8 {t['entered']}"
     st.markdown(
         f'<div style="display:flex;align-items:center;justify-content:space-between;gap:18px;margin:22px 0 8px">'
@@ -308,7 +322,7 @@ if st.session_state.page == "input":
         unsafe_allow_html=True,
     )
     st.caption(t["data_note"])
-    if st.button(t["analyze"],type="primary",use_container_width=True,disabled=bundle is None):
+    if st.button(t["analyze"],type="primary",use_container_width=True,disabled=(bundle is None or not ready)):
         values={}
         for feature,key,minimum,maximum,step,unit in FEATURES_UI:
             values[feature] = None if (key=="skin" and st.session_state.skin_missing) or (key=="insulin" and st.session_state.insulin_missing) else st.session_state[key]
