@@ -94,6 +94,9 @@ transition:transform 380ms var(--spring),filter 120ms,background 180ms;
 .hl-result.lvl-low{--c:var(--low);--ct:var(--low-t);--cb:var(--low-bg)}
 .hl-result.lvl-mod{--c:var(--mod);--ct:var(--mod-t);--cb:var(--mod-bg)}
 .hl-result.lvl-high{--c:var(--high);--ct:var(--high-t);--cb:var(--high-bg)}
+.hl-card.lvl-low{--c:var(--low);--ct:var(--low-t);--cb:var(--low-bg)}
+.hl-card.lvl-mod{--c:var(--mod);--ct:var(--mod-t);--cb:var(--mod-bg)}
+.hl-card.lvl-high{--c:var(--high);--ct:var(--high-t);--cb:var(--high-bg)}
 .hl-eyebrow{font-size:15px;font-weight:500;color:var(--t2);margin-bottom:12px}
 .hl-prob{font-size:clamp(96px,10.4vw,150px);line-height:1;font-weight:700;letter-spacing:-.05em;color:var(--ct);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
 .hl-pill{display:inline-block;background:var(--cb);color:var(--ct);padding:8px 18px;border-radius:20px;font-size:17px;font-weight:700;margin-top:10px;opacity:1}
