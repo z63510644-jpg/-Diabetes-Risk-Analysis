@@ -107,6 +107,7 @@ transition:transform 380ms var(--spring),filter 120ms,background 180ms;
 .hl-caption{font-size:12px;color:var(--t3);margin-top:10px}
 .hl-rec-title{font-size:19px;line-height:24px;font-weight:600;color:var(--t1);margin:0 0 8px}
 [data-testid="stVerticalBlockBorderWrapper"]:has(.hl-rec-title){height:150px;min-height:150px;padding:24px 26px}
+[data-testid="stVerticalBlockBorderWrapper"]:has(.hl-inputs){height:176px;min-height:176px;padding:20px 26px}
 .hl-rec-body{font-size:15px;line-height:22px;color:var(--t2);margin:0}
 .hl-inputs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .hl-chip{background:var(--fill);border-radius:12px;padding:6px 12px;font-size:13px;color:var(--t2)}
@@ -170,6 +171,11 @@ transition:transform 380ms var(--spring),filter 120ms,background 180ms;
 .stApp:has(.hl-rtl-marker.rtl){direction:rtl;font-family:var(--font-ar)}
 .stApp:has(.hl-rtl-marker.rtl) [data-testid="stHorizontalBlock"]{direction:rtl}
 .stApp:has(.hl-rtl-marker.rtl) *{letter-spacing:0!important}
+.stApp:has(.hl-rtl-marker.rtl) h1,.stApp:has(.hl-rtl-marker.rtl) h2,.stApp:has(.hl-rtl-marker.rtl) h3,.stApp:has(.hl-rtl-marker.rtl) p,.stApp:has(.hl-rtl-marker.rtl) label,.stApp:has(.hl-rtl-marker.rtl) button{font-family:var(--font-ar)}
+.stApp:has(.hl-rtl-marker.rtl) .hl-screen-enter{animation-name:hl-slide-in-rtl}
+.stApp:has(.hl-rtl-marker.rtl) [data-testid="stSlider"]{direction:rtl}
+.stApp:has(.hl-rtl-marker.rtl) [data-testid="stVerticalBlock"]:has(.hl-stepper-marker)::before{left:auto;right:3px}
+.stApp:has(.hl-rtl-marker.rtl) [data-testid="stVerticalBlock"]:has(.hl-stepper-marker.results)::before{transform:translateX(-100%)}
 .stApp:has(.hl-rtl-marker.rtl) .hl-top,.stApp:has(.hl-rtl-marker.rtl) .hl-step{direction:rtl}
 .stApp:has(.hl-rtl-marker.rtl) .hl-prob,.stApp:has(.hl-rtl-marker.rtl) .hl-chip b,.stApp:has(.hl-rtl-marker.rtl) .num,.stApp:has(.hl-rtl-marker.rtl) .unit,.stApp:has(.hl-rtl-marker.rtl) .val{direction:ltr;unicode-bidi:isolate}
 .stApp:has(.hl-rtl-marker.rtl) .hl-track{flex-direction:row-reverse}
@@ -379,7 +385,7 @@ with step_cols[0]:
 with step_cols[1]:
     if st.button(t["step_two"], key="step_to_results", use_container_width=True,
                  type="primary" if is_results_step else "secondary",
-                 disabled=st.session_state.assessment is None):
+                 disabled=(st.session_state.assessment is None or st.session_state.page not in ("results","recommendations"))):
         set_page("results")
         st.rerun()
 
@@ -402,22 +408,25 @@ def render_disclaimer():
     )
 
 def render_skeleton():
-    st.markdown(
-        f'<div class="hl-result {screen_class}" style="height:508px;display:flex;flex-direction:column;justify-content:center">'
-        '<div class="hl-skeleton" style="width:220px;height:20px"></div>'
-        '<div class="hl-spinner"></div>'
-        f'<div style="text-align:center;color:var(--t2);font-size:17px;font-weight:500">{t["loading"]}</div>'
-        '<div class="hl-skeleton" style="height:132px;width:78%;margin:30px 0"></div>'
-        '<div class="hl-skeleton" style="height:36px;width:180px"></div>'
-        '<div class="hl-skeleton" style="height:12px;width:100%;margin-top:30px"></div></div>',
-        unsafe_allow_html=True,
-    )
-    sk1,sk2=st.columns(2)
-    for col in (sk1,sk2):
-        with col:
-            st.markdown('<div class="hl-skeleton" style="height:150px;margin-top:16px"></div>',unsafe_allow_html=True)
-            st.markdown('<div class="hl-skeleton" style="height:150px;margin-top:16px"></div>',unsafe_allow_html=True)
-    st.markdown('<div class="hl-skeleton" style="height:100px;margin-top:16px"></div>',unsafe_allow_html=True)
+    left,right=st.columns([0.69,1],gap="large")
+    with left:
+        st.markdown(
+            f'<div class="hl-result {screen_class}" style="height:508px;display:flex;flex-direction:column;justify-content:center">'
+            '<div class="hl-skeleton" style="width:220px;height:20px"></div>'
+            '<div class="hl-spinner"></div>'
+            f'<div style="text-align:center;color:var(--t2);font-size:17px;font-weight:500">{t["loading"]}</div>'
+            '<div class="hl-skeleton" style="height:132px;width:78%;margin:30px 0"></div>'
+            '<div class="hl-skeleton" style="height:36px;width:180px"></div>'
+            '<div class="hl-skeleton" style="height:12px;width:100%;margin-top:30px"></div></div>',
+            unsafe_allow_html=True,
+        )
+    with right:
+        sk1,sk2=st.columns(2)
+        for col in (sk1,sk2):
+            with col:
+                st.markdown('<div class="hl-skeleton" style="height:150px;margin-top:16px"></div>',unsafe_allow_html=True)
+                st.markdown('<div class="hl-skeleton" style="height:150px;margin-top:16px"></div>',unsafe_allow_html=True)
+        st.markdown('<div class="hl-skeleton" style="height:176px;margin-top:16px"></div>',unsafe_allow_html=True)
 
 def show_error():
     st.markdown(
