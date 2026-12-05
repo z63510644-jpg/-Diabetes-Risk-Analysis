@@ -57,6 +57,8 @@ header{background:transparent!important}
 [data-testid="stVerticalBlockBorderWrapper"]{padding:18px 20px;min-height:204px}
 .hl-field-label{font-size:15px;font-weight:500;color:var(--t2);margin:0 0 8px}
 .hl-value{height:64px;display:flex;align-items:center;gap:8px;font-size:56px;line-height:64px;font-weight:700;letter-spacing:-.04em;color:var(--t1);font-variant-numeric:tabular-nums;margin-bottom:2px}
+[data-testid="stToggle"] [role="switch"]{width:34px!important;height:20px!important;min-width:34px!important}
+[data-testid="stToggle"] [role="switch"]:focus-visible{outline:4px solid var(--ring);outline-offset:2px}
 [data-testid="stNumberInput"]{height:64px}
 [data-testid="stNumberInput"] input{height:64px!important;font-size:56px!important;line-height:64px!important;font-weight:700!important;letter-spacing:-.04em!important;color:var(--t1)!important;border:0!important;background:transparent!important;padding:0!important}
 [data-testid="stNumberInput"] button{display:none!important}
@@ -176,7 +178,7 @@ transition:transform 380ms var(--spring),filter 120ms,background 180ms;
 .stApp:has(.hl-rtl-marker.rtl){direction:rtl;font-family:var(--font-ar)}
 .stApp:has(.hl-rtl-marker.rtl) [data-testid="stHorizontalBlock"]{direction:rtl}
 .stApp:has(.hl-rtl-marker.rtl) *{letter-spacing:0!important}
-.stApp:has(.hl-rtl-marker.rtl) h1,.stApp:has(.hl-rtl-marker.rtl) h2,.stApp:has(.hl-rtl-marker.rtl) h3,.stApp:has(.hl-rtl-marker.rtl) p,.stApp:has(.hl-rtl-marker.rtl) label,.stApp:has(.hl-rtl-marker.rtl) button{font-family:var(--font-ar)}
+.stApp:has(.hl-rtl-marker.rtl) h1,.stApp:has(.hl-rtl-marker.rtl) h2,.stApp:has(.hl-rtl-marker.rtl) h3,.stApp:has(.hl-rtl-marker.rtl) p,.stApp:has(.hl-rtl-marker.rtl) div,.stApp:has(.hl-rtl-marker.rtl) span,.stApp:has(.hl-rtl-marker.rtl) label,.stApp:has(.hl-rtl-marker.rtl) button,.stApp:has(.hl-rtl-marker.rtl) input{font-family:var(--font-ar)!important}
 .stApp:has(.hl-rtl-marker.rtl) .hl-screen-enter{animation-name:hl-slide-in-rtl}
 .stApp:has(.hl-rtl-marker.rtl) [data-testid="stSlider"]{direction:rtl}
 .stApp:has(.hl-rtl-marker.rtl) [data-testid="stVerticalBlock"]:has(.hl-stepper-marker)::before{left:auto;right:3px}
