@@ -57,6 +57,10 @@ header{background:transparent!important}
 [data-testid="stVerticalBlockBorderWrapper"]{padding:18px 20px;min-height:204px}
 .hl-field-label{font-size:15px;font-weight:500;color:var(--t2);margin:0 0 8px}
 .hl-value{height:64px;display:flex;align-items:center;gap:8px;font-size:56px;line-height:64px;font-weight:700;letter-spacing:-.04em;color:var(--t1);font-variant-numeric:tabular-nums;margin-bottom:2px}
+[data-testid="stNumberInput"]{height:64px}
+[data-testid="stNumberInput"] input{height:64px!important;font-size:56px!important;line-height:64px!important;font-weight:700!important;letter-spacing:-.04em!important;color:var(--t1)!important;border:0!important;background:transparent!important;padding:0!important}
+[data-testid="stNumberInput"] button{display:none!important}
+[data-testid="stNumberInput"]>div{border:0!important;background:transparent!important;box-shadow:none!important}
 .hl-unit{font-size:15px;line-height:20px;color:var(--t2);font-weight:500;letter-spacing:0}
 .num,.unit,.val{unicode-bidi:isolate}
 [data-testid="stSlider"]{padding-top:2px}
@@ -131,7 +135,7 @@ transition:transform 380ms var(--spring),filter 120ms,background 180ms;
 .hl-rec-num{width:40px;height:40px;flex:0 0 40px;border-radius:50%;background:var(--acc-t);color:var(--acc);display:grid;place-items:center;font-size:18px;font-weight:700}
 .hl-rec-tag{margin-inline-start:auto;padding:6px 12px;border-radius:999px;background:var(--fill);color:var(--t2);font-size:13px;font-weight:600;white-space:nowrap}.hl-rec-tag.first{background:var(--cb);color:var(--ct)}
 .hl-bottom{position:sticky;bottom:0;z-index:10;background:rgba(245,245,247,.94);backdrop-filter:blur(18px);padding:10px 0;border-top:1px solid var(--sep)}
-.hl-status{font-size:14px;color:var(--t2);font-weight:500}
+.hl-status{font-size:14px;color:var(--t2);font-weight:500}.hl-status.ready{color:var(--low-t)}
 .hl-progress{height:4px;background:var(--fill);border-radius:9px;overflow:hidden;margin-top:8px}
 .hl-progress>span{display:block;height:4px;background:var(--acc)}
 .hl-progress.ready>span{background:var(--low)}
@@ -149,9 +153,10 @@ transition:transform 380ms var(--spring),filter 120ms,background 180ms;
 @keyframes hl-slide-in{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:translateX(0)}}
 [dir="rtl"] .hl-screen-enter{animation-name:hl-slide-in-rtl}
 @keyframes hl-slide-in-rtl{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:translateX(0)}}
-.hl-fill{animation:hl-fill-in 500ms var(--spring) calc(420ms + var(--i,0)*55ms) both}
+.hl-fill{display:block;height:1px;animation:hl-fill-in 500ms var(--spring) calc(420ms + var(--i,0)*55ms) both}
 @keyframes hl-fill-in{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
 [data-testid="stSlider"] [data-baseweb="slider"]>div>div{transition:width 500ms var(--spring)}
+[data-testid="stSlider"]:has([aria-disabled="true"]){opacity:.4}
 [data-testid="stToggle"] button:focus-visible,[data-testid="stCheckbox"] input:focus-visible{outline:4px solid var(--ring);outline-offset:2px}
 [data-testid="stVerticalBlock"]:has(>.element-container .hl-stepper-marker){max-width:380px;margin:8px auto 34px;background:var(--fill);padding:3px;border-radius:20px}
 [data-testid="stVerticalBlock"]:has(>.element-container .hl-stepper-marker) [data-testid="stBaseButton-primary"]{background:#fff;border:0;color:var(--t1);box-shadow:var(--sh-seg)}
@@ -464,14 +469,17 @@ if st.session_state.page == "input":
                 elif not st.session_state[f"touched_{key}"]:
                     st.markdown('<div class="hl-value" style="color:var(--ph)">–</div>',unsafe_allow_html=True)
                 else:
-                    value=st.session_state[key]
-                    shown=f"{value:g}" if isinstance(value,float) else str(value)
-                    st.markdown(f'<div class="hl-value {"hl-fill" if st.session_state.profile_animation else ""}" style="--i:{i}"><span class="num">{shown}</span><span class="hl-unit">{unit}</span></div>',unsafe_allow_html=True)
-                    st.number_input(
-                        FIELD_LABEL[lang][feature],min_value=minimum,max_value=maximum,
-                        step=step,key=f"num_{key}",on_change=number_changed,args=(key,),
-                        label_visibility="collapsed",
-                    )
+                    value_col,unit_col=st.columns([3,1],vertical_alignment="center")
+                    with value_col:
+                        st.number_input(
+                            FIELD_LABEL[lang][feature],min_value=minimum,max_value=maximum,
+                            step=step,key=f"num_{key}",on_change=number_changed,args=(key,),
+                            label_visibility="collapsed",
+                        )
+                    with unit_col:
+                        st.markdown(f'<div class="hl-unit">{unit}</div>',unsafe_allow_html=True)
+                    if st.session_state.profile_animation:
+                        st.markdown(f'<span class="hl-fill" style="--i:{i}"></span>',unsafe_allow_html=True)
                 st.slider(
                     FIELD_LABEL[lang][feature],min_value=minimum,max_value=maximum,
                     value=st.session_state[key],step=step,key=key,
@@ -508,7 +516,7 @@ if st.session_state.page == "input":
                     horizontal=True,label_visibility="collapsed")
         with status_col:
             st.markdown(
-                f'<div class="hl-status">{status_text}</div><div class="hl-progress {progress_class}"><span style="width:{progress}%"></span></div>',
+                f'<div class="hl-status {"ready" if ready else ""}">{status_text}</div><div class="hl-progress {progress_class}"><span style="width:{progress}%"></span></div>',
                 unsafe_allow_html=True,
             )
         with button_col:
