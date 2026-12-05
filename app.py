@@ -54,7 +54,7 @@ header{background:transparent!important}
 .hl-step .active{background:#fff;color:var(--t1);box-shadow:var(--sh-seg)}
 .hl-sub{font-size:19px;line-height:26px;color:var(--t2);margin:0 0 22px}
 .hl-card,[data-testid="stVerticalBlockBorderWrapper"]{background:var(--surface);border:2px solid transparent;border-radius:var(--r-card);box-shadow:var(--sh1)}
-[data-testid="stVerticalBlockBorderWrapper"]{padding:18px 20px;min-height:204px}
+[data-testid="stVerticalBlockBorderWrapper"]{padding:18px 20px;height:204px;min-height:204px}
 .hl-field-label{font-size:15px;font-weight:500;color:var(--t2);margin:0 0 8px}
 .hl-value{height:64px;display:flex;align-items:center;gap:8px;font-size:56px;line-height:64px;font-weight:700;letter-spacing:-.04em;color:var(--t1);font-variant-numeric:tabular-nums;margin-bottom:2px}
 [data-testid="stToggle"] [role="switch"]{width:34px!important;height:20px!important;min-width:34px!important}
@@ -81,6 +81,8 @@ transition:transform 380ms var(--spring),filter 120ms,background 180ms;
 [data-testid="stBaseButton-secondary"]{background:var(--acc-t);border:1px solid transparent;color:var(--acc)}
 [data-testid="stBaseButton-primary"]:focus-visible,[data-testid="stBaseButton-secondary"]:focus-visible{outline:4px solid var(--ring);outline-offset:2px}
 [data-testid="stSegmentedControl"]{background:var(--fill);border-radius:999px;padding:3px}
+[data-testid="stHorizontalBlock"]:has(.hl-brand) [data-testid="stSegmentedControl"]{width:132px;height:34px}
+.hl-bottom-marker~[data-testid="stHorizontalBlock"] [data-testid="stSegmentedControl"]{width:430px;max-width:100%;height:44px}
 [data-testid="stSegmentedControl"] button{border-radius:999px!important;font-weight:600}
 [data-testid="stRadio"] [role="radiogroup"]{gap:4px}
 .hl-result{background:var(--surface);border-radius:28px;padding:36px;box-shadow:var(--sh1);height:508px;min-height:508px;position:relative;overflow:hidden}
@@ -103,7 +105,7 @@ transition:transform 380ms var(--spring),filter 120ms,background 180ms;
 .hl-zone.on{opacity:1}
 .hl-result.hl-enter .hl-zone.on{animation:hl-zone 500ms var(--spring) 2300ms both}
 @keyframes hl-zone{from{opacity:.35}to{opacity:1}}
-.hl-knob{position:absolute;top:1px;left:var(--p);transform:translateX(-50%);width:28px;height:28px;border:4px solid white;border-radius:50%;background:var(--ct);box-shadow:var(--sh-knob)}
+.hl-knob{position:absolute;top:1px;left:var(--p);transform:translateX(-50%);width:28px;height:28px;border:4px solid white;border-radius:50%;background:#fff;border:4px solid var(--ct);box-shadow:var(--sh-knob)}
 .hl-result.hl-enter .hl-knob{left:0;animation:hl-knob 1500ms var(--spring) 750ms forwards}
 @keyframes hl-knob{to{left:var(--p)}}
 .hl-zone-labels{display:flex;direction:ltr;margin-top:16px;font-size:13px;font-weight:600;color:var(--t3)}
@@ -180,6 +182,7 @@ transition:transform 380ms var(--spring),filter 120ms,background 180ms;
 .stApp:has(.hl-rtl-marker.rtl) *{letter-spacing:0!important}
 .stApp:has(.hl-rtl-marker.rtl) h1,.stApp:has(.hl-rtl-marker.rtl) h2,.stApp:has(.hl-rtl-marker.rtl) h3,.stApp:has(.hl-rtl-marker.rtl) p,.stApp:has(.hl-rtl-marker.rtl) div,.stApp:has(.hl-rtl-marker.rtl) span,.stApp:has(.hl-rtl-marker.rtl) label,.stApp:has(.hl-rtl-marker.rtl) button,.stApp:has(.hl-rtl-marker.rtl) input{font-family:var(--font-ar)!important}
 .stApp:has(.hl-rtl-marker.rtl) .hl-screen-enter{animation-name:hl-slide-in-rtl}
+.stApp:has(.hl-rtl-marker.rtl) [data-testid="stNumberInput"] input{direction:ltr;unicode-bidi:isolate;text-align:start}
 .stApp:has(.hl-rtl-marker.rtl) [data-testid="stSlider"]{direction:rtl}
 .stApp:has(.hl-rtl-marker.rtl) [data-testid="stVerticalBlock"]:has(.hl-stepper-marker)::before{left:auto;right:3px}
 .stApp:has(.hl-rtl-marker.rtl) [data-testid="stVerticalBlock"]:has(.hl-stepper-marker.results)::before{transform:translateX(-100%)}
