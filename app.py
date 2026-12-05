@@ -135,6 +135,23 @@ transition:transform 380ms var(--spring),filter 120ms,background 180ms;
 .hl-progress>span{display:block;height:4px;background:var(--acc)}
 .hl-progress.ready>span{background:var(--low)}
 .hl-bottom-marker{display:none}
+[data-testid="stVerticalBlock"]:has(>.element-container .hl-stepper-marker){position:relative;max-width:380px;margin:8px auto 34px;background:var(--fill);padding:3px;border-radius:20px}
+[data-testid="stVerticalBlock"]:has(>.element-container .hl-stepper-marker)::before{content:"";position:absolute;top:3px;left:3px;width:calc(50% - 4.5px);height:34px;background:#fff;border-radius:17px;box-shadow:var(--sh-seg);transition:transform 500ms var(--spring) 50ms}
+[data-testid="stVerticalBlock"]:has(.hl-stepper-marker.results)::before{transform:translateX(100%)}
+[data-testid="stVerticalBlock"]:has(>.element-container .hl-stepper-marker) [data-testid="stBaseButton-primary"],
+[data-testid="stVerticalBlock"]:has(>.element-container .hl-stepper-marker) [data-testid="stBaseButton-secondary"]{position:relative;z-index:1;background:transparent!important;border:0!important;box-shadow:none!important;color:var(--t2);min-height:34px;height:34px;border-radius:17px;padding:0 6px;font-size:14px}
+[data-testid="stVerticalBlock"]:has(.hl-stepper-marker.input) [data-testid="stBaseButton-primary"]:first-of-type,
+[data-testid="stVerticalBlock"]:has(.hl-stepper-marker.results) [data-testid="stBaseButton-primary"]{color:var(--t1)}
+[dir="rtl"] [data-testid="stVerticalBlock"]:has(>.element-container .hl-stepper-marker)::before{left:auto;right:3px}
+[dir="rtl"] [data-testid="stVerticalBlock"]:has(.hl-stepper-marker.results)::before{transform:translateX(-100%)}
+.hl-screen-enter{animation:hl-slide-in 450ms var(--inout) both}
+@keyframes hl-slide-in{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:translateX(0)}}
+[dir="rtl"] .hl-screen-enter{animation-name:hl-slide-in-rtl}
+@keyframes hl-slide-in-rtl{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:translateX(0)}}
+.hl-fill{animation:hl-fill-in 500ms var(--spring) calc(420ms + var(--i,0)*55ms) both}
+@keyframes hl-fill-in{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+[data-testid="stSlider"] [data-baseweb="slider"]>div>div{transition:width 500ms var(--spring)}
+[data-testid="stToggle"] button:focus-visible,[data-testid="stCheckbox"] input:focus-visible{outline:4px solid var(--ring);outline-offset:2px}
 [data-testid="stVerticalBlock"]:has(>.element-container .hl-stepper-marker){max-width:380px;margin:8px auto 34px;background:var(--fill);padding:3px;border-radius:20px}
 [data-testid="stVerticalBlock"]:has(>.element-container .hl-stepper-marker) [data-testid="stBaseButton-primary"]{background:#fff;border:0;color:var(--t1);box-shadow:var(--sh-seg)}
 [data-testid="stVerticalBlock"]:has(>.element-container .hl-stepper-marker) [data-testid="stBaseButton-secondary"]{background:transparent;border:0;color:var(--t2)}
@@ -251,6 +268,7 @@ if "pending_values" not in st.session_state: st.session_state.pending_values = N
 if "analysis_error" not in st.session_state: st.session_state.analysis_error = False
 if "profile_choice" not in st.session_state: st.session_state.profile_choice = "manual"
 if "countup_enabled" not in st.session_state: st.session_state.countup_enabled = False
+if "profile_animation" not in st.session_state: st.session_state.profile_animation = False
 if "loading_started" not in st.session_state: st.session_state.loading_started = 0.0
 if "recommendation_view" not in st.session_state: st.session_state.recommendation_view = False
 for feature, key, minimum, maximum, step, unit in FEATURES_UI:
@@ -275,6 +293,7 @@ def apply_profile():
     selected = st.session_state.profile_choice
     if selected == "manual":
         return
+    st.session_state.profile_animation = True
     for feature, key, minimum, maximum, step, unit in FEATURES_UI:
         value = EXAMPLES[selected][feature]
         st.session_state[key] = value
@@ -341,7 +360,7 @@ t = T[lang]
 rtl = lang == "ar"
 
 is_results_step = st.session_state.page in ("loading","results","recommendations","error")
-st.markdown('<div class="hl-stepper-marker"></div>',unsafe_allow_html=True)
+st.markdown(f'<div class="hl-stepper-marker {"results" if is_results_step else "input"}"></div>',unsafe_allow_html=True)
 step_cols = st.columns(2)
 with step_cols[0]:
     if st.button(t["step_one"], key="step_to_input", use_container_width=True,
@@ -360,6 +379,7 @@ screen_changed = screen_name != st.session_state.get("entered_screen")
 if screen_changed:
     st.session_state.entered_screen = screen_name
 enter_class = "hl-enter" if screen_changed else ""
+screen_class = "hl-screen-enter" if screen_changed else ""
 
 @st.cache_resource(show_spinner=False)
 def get_bundle():
@@ -374,7 +394,7 @@ def render_disclaimer():
 
 def render_skeleton():
     st.markdown(
-        f'<div class="hl-result {enter_class}" style="height:508px;display:flex;flex-direction:column;justify-content:center">'
+        f'<div class="hl-result {screen_class}" style="height:508px;display:flex;flex-direction:column;justify-content:center">'
         '<div class="hl-skeleton" style="width:220px;height:20px"></div>'
         '<div class="hl-spinner"></div>'
         f'<div style="text-align:center;color:var(--t2);font-size:17px;font-weight:500">{t["loading"]}</div>'
@@ -392,7 +412,7 @@ def render_skeleton():
 
 def show_error():
     st.markdown(
-        f'<div class="hl-error {enter_class}" dir="{"rtl" if rtl else "ltr"}"><div class="hl-error-icon">!</div>'
+        f'<div class="hl-error {screen_class}" dir="{"rtl" if rtl else "ltr"}"><div class="hl-error-icon">!</div>'
         f'<h2>{t["error_title"]}</h2><p style="font-size:17px;line-height:26px">{t["error_body"]}</p></div>',
         unsafe_allow_html=True,
     )
@@ -407,7 +427,7 @@ def show_error():
             st.rerun()
 
 if st.session_state.page == "input":
-    st.markdown(f'<div class="{enter_class}" dir="{"rtl" if rtl else "ltr"}"><h1>{t["title"]}</h1><p class="hl-sub">{t["intro"]}</p></div>',unsafe_allow_html=True)
+    st.markdown(f'<div class="{screen_class}" dir="{"rtl" if rtl else "ltr"}"><h1>{t["title"]}</h1><p class="hl-sub">{t["intro"]}</p></div>',unsafe_allow_html=True)
     profile_order=["manual","low","moderate","high"]
     columns = st.columns(4)
     entered = 0
@@ -428,7 +448,7 @@ if st.session_state.page == "input":
                 else:
                     value=st.session_state[key]
                     shown=f"{value:g}" if isinstance(value,float) else str(value)
-                    st.markdown(f'<div class="hl-value"><span class="num">{shown}</span><span class="hl-unit">{unit}</span></div>',unsafe_allow_html=True)
+                    st.markdown(f'<div class="hl-value {"hl-fill" if st.session_state.profile_animation else ""}" style="--i:{i}"><span class="num">{shown}</span><span class="hl-unit">{unit}</span></div>',unsafe_allow_html=True)
                     st.number_input(
                         FIELD_LABEL[lang][feature],min_value=minimum,max_value=maximum,
                         step=step,key=f"num_{key}",on_change=number_changed,args=(key,),
@@ -478,6 +498,7 @@ if st.session_state.page == "input":
                                         disabled=(not ready))
     if analyze_clicked:
         start_analysis(current_values())
+    st.session_state.profile_animation = False
     st.caption(t["data_note"])
 
 elif st.session_state.page == "loading":
