@@ -1,27 +1,140 @@
 from __future__ import annotations
-import streamlit as st
-from ml_model import DATA_PATH, FEATURES, FEATURE_LABELS, predict_probability, recommendations, risk_band, train_and_evaluate
 
-st.set_page_config(page_title="Diabetes Risk Analysis", page_icon="✦", layout="wide", initial_sidebar_state="collapsed")
-st.markdown("""
+import time
+import streamlit as st
+
+from ml_model import (
+    DATA_PATH, FEATURES, FEATURE_LABELS, predict_probability,
+    recommendations, risk_band, train_and_evaluate,
+)
+
+st.set_page_config(
+    page_title="Diabetes Risk Analysis",
+    page_icon="✦",
+    layout="wide",
+    initial_sidebar_state="collapsed",
+)
+
+CSS = r"""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Cairo:wght@400;500;600;700;800&display=swap');
-.stApp{background:#F7F3EA;color:#1D2D28}.block-container{max-width:1120px;padding-top:1.5rem;padding-bottom:3rem}
-h1,h2,h3,p,div,span,label{font-family:'DM Sans','Cairo',sans-serif}
-.hero{background:#254C42;color:#F7F3EA;padding:2rem 2.2rem;border-radius:24px;margin:1rem 0 1.3rem}
-.hero h1{color:#F7F3EA;font-size:2.15rem;margin:.3rem 0;letter-spacing:-.04em}.hero p{color:#D7E3DC;margin:0}
-.eyebrow{color:#E4A18C;font-weight:700;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase}
-.risk{background:#FFFCF6;border:1px solid #E7E0D3;border-radius:22px;padding:1.5rem}
-.risk-number{font-size:3.6rem;font-weight:800;line-height:1.1;letter-spacing:-.06em}
-div.stButton>button,div.stFormSubmitButton>button{border-radius:13px;min-height:2.8rem;font-weight:700;transition:all .16s ease}
-div.stButton>button:hover,div.stFormSubmitButton>button:hover{transform:translateY(-1px)}
-div[data-testid="stMetric"]{background:#FFFCF6;border:1px solid #E7E0D3;padding:1rem;border-radius:16px}
-[data-testid="stForm"]{border:1px solid #E7E0D3;background:#FFFCF6;padding:1.2rem;border-radius:20px}
+:root {
+ --bg:#F5F5F7;--surface:#FFFFFF;--fill:#EEEEF1;--sep:#E5E5EA;
+ --t1:#1D1D1F;--t2:#6E6E73;--t3:#8E8E93;--ph:#C7C7CC;
+ --acc:#0071E3;--acc-p:#0062C4;--acc-t:#E8F1FC;--ring:rgba(0,113,227,.35);
+ --btn-off-bg:#E5E5EA;--btn-off-t:#AEAEB2;
+ --low:#34C759;--low-t:#1F8A4C;--low-bg:#E8F6EE;
+ --mod:#FF9F0A;--mod-t:#A35F00;--mod-bg:#FFF3DC;
+ --high:#FF453A;--high-t:#D9382C;--high-bg:#FDECEA;
+ --neu:#8E8E93;--neu-t:#636366;--neu-bg:#F2F2F7;
+ --err-glow:rgba(255,69,58,.18);
+ --sh1:0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.06);
+ --sh2:0 12px 40px rgba(0,0,0,.14);--sh-knob:0 2px 10px rgba(0,0,0,.28);
+ --sh-thumb:0 1px 6px rgba(0,0,0,.3);--sh-seg:0 2px 8px rgba(0,0,0,.12);
+ --r-chip:12px;--r-bar:18px;--r-card:24px;--r-btn:28px;--r-pill:999px;
+ --spring:cubic-bezier(.34,1.56,.64,1);--out:cubic-bezier(.22,1,.36,1);
+ --inout:cubic-bezier(.65,0,.35,1);--count:cubic-bezier(.16,1,.3,1);
+ --font:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ --font-ar:Tahoma,Arial,sans-serif;
+}
+.stApp{background:var(--bg);color:var(--t1);font-family:var(--font)}
+.block-container{max-width:1296px;padding:1.25rem 4.5rem 3rem}
+h1,h2,h3,p,div,span,label,button{font-family:var(--font)}
+h1{font-size:clamp(2.1rem,4vw,3.5rem);line-height:1.08;font-weight:700;letter-spacing:-.035em;color:var(--t1)}
+h2{font-size:2.1rem;letter-spacing:-.025em}
+p{color:var(--t2)}
+[data-testid="stToolbar"],#MainMenu,footer,[data-testid="stDecoration"]{display:none!important}
+header{background:transparent!important}
+.hl-top{height:64px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--sep);margin-bottom:22px}
+.hl-brand{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:650;color:var(--t1)}
+.hl-dot{width:12px;height:12px;border-radius:50%;background:var(--acc);display:inline-block}
+.hl-step{max-width:380px;margin:8px auto 34px;background:var(--fill);padding:3px;border-radius:20px;display:flex;gap:3px}
+.hl-step span{width:50%;padding:9px 8px;border-radius:17px;text-align:center;font-size:13px;font-weight:600;color:var(--t2)}
+.hl-step .active{background:#fff;color:var(--t1);box-shadow:var(--sh-seg)}
+.hl-sub{font-size:18px;line-height:1.5;color:var(--t2);margin-top:-10px;margin-bottom:24px}
+.hl-card,[data-testid="stVerticalBlockBorderWrapper"]{background:var(--surface);border:1px solid rgba(229,229,234,.9);border-radius:var(--r-card);box-shadow:var(--sh1)}
+[data-testid="stVerticalBlockBorderWrapper"]{padding:14px 16px}
+.hl-field-label{font-size:14px;font-weight:600;color:var(--t2);margin:0 0 8px}
+.hl-value{font-size:32px;line-height:1.2;font-weight:750;letter-spacing:-.04em;color:var(--t1);font-variant-numeric:tabular-nums;margin-bottom:2px}
+.hl-unit{font-size:12px;color:var(--t2);font-weight:500}
+[data-testid="stSlider"]{padding-top:4px}
+[data-testid="stSlider"] [data-baseweb="slider"] div[role="slider"]{border:3px solid white;box-shadow:var(--sh-thumb);width:20px;height:20px}
+[data-testid="stSlider"] [data-baseweb="slider"]>div>div{height:8px;border-radius:8px}
+[data-testid="stCheckbox"] label{font-size:12px!important;color:var(--t2)!important}
+[data-testid="stBaseButton-primary"],[data-testid="stBaseButton-secondary"],div.stButton>button,div.stFormSubmitButton>button{
+ min-height:54px;border-radius:28px;padding:0 28px;font-size:16px;font-weight:650;
+ transition:transform 380ms var(--spring),filter 120ms,background 180ms;
+}
+[data-testid^="stBaseButton"]:active{transform:scale(.95);filter:brightness(.88);transition-duration:120ms}
+[data-testid="stBaseButton-primary"]{background:var(--acc);border:1px solid var(--acc);color:#fff}
+[data-testid="stBaseButton-secondary"]{background:var(--acc-t);border:1px solid transparent;color:var(--acc)}
+[data-testid="stBaseButton-primary"]:focus-visible,[data-testid="stBaseButton-secondary"]:focus-visible,
+[data-testid="stSlider"] [data-baseweb="slider"] div[role="slider"]:focus-visible{outline:4px solid var(--ring);outline-offset:2px}
+[data-testid="stSegmentedControl"]{background:var(--fill);border-radius:999px;padding:3px}
+[data-testid="stSegmentedControl"] button{border-radius:999px!important;font-weight:600}
+[data-testid="stSelectbox"]>div>div{border-radius:18px;border-color:var(--sep)}
+.hl-result{background:var(--surface);border-radius:28px;padding:32px;box-shadow:var(--sh1);min-height:508px;position:relative;overflow:hidden}
+.hl-result.lvl-low{--c:var(--low);--ct:var(--low-t);--cb:var(--low-bg)}
+.hl-result.lvl-mod{--c:var(--mod);--ct:var(--mod-t);--cb:var(--mod-bg)}
+.hl-result.lvl-high{--c:var(--high);--ct:var(--high-t);--cb:var(--high-bg)}
+.hl-eyebrow{font-size:14px;font-weight:600;color:var(--t2);margin-bottom:18px}
+.hl-prob{font-size:clamp(64px,9vw,112px);line-height:1;font-weight:750;letter-spacing:-.055em;color:var(--ct);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.hl-pill{display:inline-block;background:var(--cb);color:var(--ct);padding:9px 18px;border-radius:20px;font-size:16px;font-weight:700;margin-top:18px}
+.hl-sentence{font-size:16px;line-height:1.55;color:var(--t2);margin-top:18px}
+.hl-meter{position:relative;margin-top:70px;padding-top:10px}
+.hl-track{height:12px;display:flex;gap:3px;border-radius:6px;overflow:hidden;direction:ltr}
+.hl-zone{height:12px;opacity:.35}
+.hl-zone.low{width:30%;background:var(--low)}
+.hl-zone.mod{width:30%;background:var(--mod)}
+.hl-zone.high{width:40%;background:var(--high)}
+.hl-zone.on{opacity:1}
+.hl-knob{position:absolute;top:1px;left:var(--p);transform:translateX(-50%);width:28px;height:28px;border:4px solid white;border-radius:50%;background:var(--ct);box-shadow:var(--sh-knob)}
+.hl-zone-labels{display:flex;direction:ltr;margin-top:12px;font-size:12px;font-weight:650;color:var(--t3)}
+.hl-zone-labels span{text-align:center}
+.hl-zone-labels span:nth-child(1){width:30%}.hl-zone-labels span:nth-child(2){width:30%}.hl-zone-labels span:nth-child(3){width:40%}
+.hl-zone-labels .on{color:var(--ct)}
+.hl-caption{font-size:11px;color:var(--t3);margin-top:10px}
+.hl-rec-title{font-size:17px;line-height:1.35;font-weight:650;color:var(--t1);margin:0 0 8px}
+.hl-rec-body{font-size:14px;line-height:1.5;color:var(--t2);margin:0}
+.hl-inputs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.hl-chip{background:var(--fill);border-radius:12px;padding:7px 11px;font-size:12px;color:var(--t2)}
+.hl-chip b{color:var(--t1);direction:ltr;unicode-bidi:isolate}
+.hl-disclaimer{background:var(--neu-bg);border-radius:18px;padding:18px 22px;color:var(--t1);font-size:14px;line-height:1.55;margin-top:24px}
+.hl-disclaimer b{color:var(--neu-t)}
+.hl-footer{font-size:11px;color:var(--t3);text-align:center;margin-top:30px}
+.hl-skeleton{background:linear-gradient(90deg,#EEEEF1 0%,#F7F7FA 50%,#EEEEF1 100%);background-size:300% 100%;border-radius:12px;animation:hl-shimmer 3.33s linear infinite}
+@keyframes hl-shimmer{from{background-position:300% 0}to{background-position:0 0}}
+.hl-spinner{width:48px;height:48px;border:5px solid var(--fill);border-top-color:var(--acc);border-radius:50%;animation:hl-spin .9s linear infinite;margin:22px auto}
+@keyframes hl-spin{to{transform:rotate(360deg)}}
+.hl-enter{animation:hl-enter 500ms var(--spring) both}
+@keyframes hl-enter{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+[dir="rtl"] .stApp,[dir="rtl"] .block-container{font-family:var(--font-ar)}
+[dir="rtl"] [data-testid="stHorizontalBlock"]{direction:rtl}
+[dir="rtl"] .hl-top,[dir="rtl"] .hl-step{direction:rtl}
+[dir="rtl"] .hl-prob,[dir="rtl"] .hl-chip b{direction:ltr;unicode-bidi:isolate}
+[dir="rtl"] .hl-meter{direction:rtl}
+[dir="rtl"] .hl-track{flex-direction:row-reverse}
+[dir="rtl"] .hl-knob{left:auto;right:calc(100% - var(--p));transform:translateX(50%)}
+@media(max-width:760px){
+ .block-container{padding:1rem 1rem 7rem}
+ h1{font-size:34px;line-height:1.18}
+ .hl-prob{font-size:72px}
+ .hl-result{min-height:420px;padding:24px}
+ [data-testid="stHorizontalBlock"]{flex-wrap:wrap;gap:12px}
+ [data-testid="column"]{min-width:100%!important;flex:1 1 100%!important}
+ div.stButton>button,[data-testid="stBaseButton-primary"],[data-testid="stBaseButton-secondary"]{width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:150ms!important;animation-delay:0ms!important;transition-duration:150ms!important}
+ .hl-enter{animation-name:hl-fade}
+ .hl-spinner{animation:none;opacity:.7}
+}
+@keyframes hl-fade{from{opacity:0}to{opacity:1}}
 </style>
-""", unsafe_allow_html=True)
+"""
+st.markdown(CSS, unsafe_allow_html=True)
 
 T = {
-"en":{
+"en": {
 "eyebrow":"EDUCATIONAL HEALTH SCREENING","title":"Diabetes Risk Analysis","subtitle":"A machine-learning demonstration that turns health indicators into an understandable estimate.",
 "input":"Health information","results":"Your results","intro":"Enter the available measurements. The model uses the same eight features used during training.",
 "age":"Age (years)","preg":"Number of pregnancies","glucose":"2-hour glucose (mg/dL)","bp":"Diastolic blood pressure (mmHg)","skin":"Triceps skinfold (mm)","insulin":"2-hour serum insulin (µU/mL)","bmi":"BMI (kg/m²)","pedigree":"Family-history indicator score","pedigree_help":"A dataset-specific score derived from family-history information; it is not a simple Yes/No answer.",
@@ -31,9 +144,10 @@ T = {
 "advice":"Recommendations","model":"Model details","selected":"Selected model","metrics":"Held-out test metrics","accuracy":"Accuracy","precision":"Precision","recall":"Recall","f1":"F1 score","auc":"ROC-AUC",
 "disclaimer":"Important limitation","disclaimer_text":"This is an educational model, not a medical device or diagnosis. Its 768 training records are from women aged 21+ of Pima heritage. The percentage is calibrated to this limited dataset and is not a validated personal or future-onset probability for other populations. Confirm health concerns with a qualified healthcare professional. Low / Moderate / High bands are display-only cutoffs, not clinical thresholds.",
 "data_note":"The source dataset records 2-hour glucose tolerance measurements, not fasting glucose. Zero values for glucose, blood pressure, skinfold, insulin, and BMI are treated as missing and imputed during training.",
-"footer":"No entered health information is saved to a database by this app.","error":"The model could not be loaded. Check that data/diabetes.csv is included and dependencies are installed.","unknown_help":"Leave this measurement unavailable; the model will impute a training-set median.","inputs":"Inputs used for this estimate","not_available":"Not available"
+"footer":"No entered health information is saved to a database by this app.","error":"The model could not be loaded. Check that data/diabetes.csv is included and dependencies are installed.","unknown_help":"Leave this measurement unavailable; the model will impute a training-set median.","inputs":"Inputs used for this estimate","not_available":"Not available",
+"loading":"Analyzing your information…","not_diagnosis":"Not a diagnosis.","try_again":"Try again","edit_answers":"Edit my answers","error_title":"We couldn't complete the analysis","error_body":"Your information was not saved. Please try again.","ready":"ready","entered":"entered","zone_caption":"Illustrative bands, not clinical cut-offs","step_one":"1 · Health information","step_two":"2 · Your results"
 },
-"ar":{
+"ar": {
 "eyebrow":"أداة تعليمية للتوعية الصحية","title":"تحليل مخاطر السكري","subtitle":"نموذج تعليمي للتعلم الآلي يحوّل المؤشرات الصحية إلى تقدير مفهوم.",
 "input":"البيانات الصحية","results":"نتيجتك","intro":"أدخل القياسات المتاحة. يستخدم النموذج الخصائص الثمانية نفسها التي دُرّب عليها.",
 "age":"العمر (بالسنوات)","preg":"عدد مرات الحمل","glucose":"جلوكوز بعد ساعتين (mg/dL)","bp":"ضغط الدم الانبساطي (mmHg)","skin":"سُمك ثنية الجلد بالعضد (mm)","insulin":"الإنسولين بعد ساعتين (µU/mL)","bmi":"مؤشر كتلة الجسم (kg/m²)","pedigree":"مؤشر التاريخ العائلي","pedigree_help":"قيمة رقمية مرتبطة بالتاريخ العائلي في مجموعة البيانات، وليست إجابة نعم أو لا.",
@@ -43,97 +157,252 @@ T = {
 "advice":"نصائح وتوصيات","model":"تفاصيل النموذج","selected":"النموذج المختار","metrics":"مقاييس الاختبار المنفصل","accuracy":"الدقة","precision":"الإحكام","recall":"الاستدعاء","f1":"درجة F1","auc":"المساحة تحت منحنى ROC",
 "disclaimer":"حدود مهمة للنموذج","disclaimer_text":"هذا نموذج تعليمي وليس جهازًا طبيًا أو تشخيصًا. تحتوي بيانات التدريب البالغ عددها 768 سجلًا على نساء من أصول بيما بعمر 21 عامًا فأكثر. النسبة مُعايرة لهذه البيانات المحدودة، ولا تمثل احتمالًا شخصيًا أو توقعًا مستقبليًا مثبتًا لباقي الفئات السكانية. ناقش أي مخاوف صحية مع مختص مؤهل. وتصنيفات منخفض/متوسط/مرتفع حدود عرض توضيحية وليست حدودًا طبية.",
 "data_note":"تحتوي البيانات الأصلية على قياس الجلوكوز بعد ساعتين من اختبار تحمّل الجلوكوز، وليس سكر الصيام. تُعامل القيم الصفرية للجلوكوز والضغط وسُمك الجلد والإنسولين وBMI كقيم مفقودة ويُعوّض عنها أثناء التدريب.",
-"footer":"لا يحفظ التطبيق البيانات الصحية التي تدخلها في قاعدة بيانات.","records":"سجلًا","train":"تدريب","heldout":"اختبار منفصل","comparison":"مقارنة النماذج","error":"تعذر تحميل النموذج. تأكد من وجود data/diabetes.csv وتثبيت المكتبات المطلوبة.","unknown_help":"اترك القياس غير متوفر؛ سيعوّض النموذج عنه بوسيط بيانات التدريب.","inputs":"المدخلات المستخدمة في هذا التقدير","not_available":"غير متوفر"
-}}
+"footer":"لا يحفظ التطبيق البيانات الصحية التي تدخلها في قاعدة بيانات.","records":"سجلًا","train":"تدريب","heldout":"اختبار منفصل","comparison":"مقارنة النماذج","error":"تعذر تحميل النموذج. تأكد من وجود data/diabetes.csv وتثبيت المكتبات المطلوبة.","unknown_help":"اترك القياس غير متوفر؛ سيعوّض النموذج عنه بوسيط بيانات التدريب.","inputs":"المدخلات المستخدمة في هذا التقدير","not_available":"غير متوفر",
+"loading":"جارٍ تحليل البيانات…","not_diagnosis":"هذا ليس تشخيصًا.","try_again":"إعادة المحاولة","edit_answers":"تعديل إجاباتي","error_title":"تعذّر إكمال التحليل","error_body":"لم يتم حفظ معلوماتك. يُرجى المحاولة مرة أخرى.","ready":"جاهزة","entered":"مدخلة","zone_caption":"نطاقات توضيحية وليست حدودًا طبية","step_one":"1 · البيانات الصحية","step_two":"2 · النتيجة"
+}
+}
+
+FEATURES_UI = [
+    ("Pregnancies","preg",0,20,1,""),
+    ("Glucose","glucose",1.0,300.0,1.0,"mg/dL"),
+    ("BloodPressure","bp",1.0,150.0,1.0,"mmHg"),
+    ("SkinThickness","skin",1.0,100.0,1.0,"mm"),
+    ("Insulin","insulin",1.0,900.0,1.0,"µU/mL"),
+    ("BMI","bmi",10.0,70.0,0.1,"kg/m²"),
+    ("DiabetesPedigreeFunction","pedigree",0.0,3.0,0.01,""),
+    ("Age","age",21,100,1,"years"),
+]
+EXAMPLES = {
+    "low": {"Pregnancies":1,"Glucose":92,"BloodPressure":68,"SkinThickness":24,"Insulin":90,"BMI":23.5,"DiabetesPedigreeFunction":.20,"Age":24},
+    "moderate": {"Pregnancies":3,"Glucose":125,"BloodPressure":76,"SkinThickness":29,"Insulin":130,"BMI":31.0,"DiabetesPedigreeFunction":.55,"Age":35},
+    "high": {"Pregnancies":7,"Glucose":175,"BloodPressure":88,"SkinThickness":38,"Insulin":210,"BMI":39.0,"DiabetesPedigreeFunction":1.10,"Age":48},
+    "manual": {"Pregnancies":1,"Glucose":110,"BloodPressure":70,"SkinThickness":25,"Insulin":100,"BMI":27.0,"DiabetesPedigreeFunction":.40,"Age":30},
+}
+FIELD_LABEL = {
+    "en": {k:FEATURE_LABELS[k] for k in FEATURES},
+    "ar": {
+        "Pregnancies":"عدد مرات الحمل","Glucose":"جلوكوز بعد ساعتين","BloodPressure":"ضغط الدم الانبساطي",
+        "SkinThickness":"سُمك ثنية الجلد","Insulin":"الإنسولين بعد ساعتين","BMI":"مؤشر كتلة الجسم",
+        "DiabetesPedigreeFunction":"مؤشر التاريخ العائلي","Age":"العمر",
+    },
+}
+PROFILE_LABELS = {
+    "en":{"manual":"Manual entry","low":"Low illustrative example","moderate":"Moderate illustrative example","high":"High illustrative example"},
+    "ar":{"manual":"إدخال يدوي","low":"مثال توضيحي منخفض","moderate":"مثال توضيحي متوسط","high":"مثال توضيحي مرتفع"},
+}
 
 if "language" not in st.session_state: st.session_state.language = "en"
 if "page" not in st.session_state: st.session_state.page = "input"
 if "assessment" not in st.session_state: st.session_state.assessment = None
-_, language_col = st.columns([5,1])
-with language_col:
-    language = st.selectbox("Language / اللغة", ["en","ar"], index=0 if st.session_state.language=="en" else 1, format_func=lambda x: "English" if x=="en" else "العربية", label_visibility="collapsed")
-st.session_state.language = language
-t = T[language]
-rtl = "rtl" if language=="ar" else "ltr"
-st.markdown(f'<div class="hero" dir="{rtl}"><div class="eyebrow">{t["eyebrow"]}</div><h1>{t["title"]}</h1><p>{t["subtitle"]}</p></div>', unsafe_allow_html=True)
+if "analysis_error" not in st.session_state: st.session_state.analysis_error = False
+if "profile_choice" not in st.session_state: st.session_state.profile_choice = "manual"
+if "last_profile" not in st.session_state: st.session_state.last_profile = "manual"
+for feature, key, low, high, step, unit in FEATURES_UI:
+    if key not in st.session_state:
+        st.session_state[key] = EXAMPLES["manual"][feature]
+for key in ("skin_missing","insulin_missing"):
+    if key not in st.session_state: st.session_state[key] = False
 
-@st.cache_resource(show_spinner="Preparing models..." if language=="en" else "جارٍ تجهيز النماذج...")
+def apply_profile():
+    selected = st.session_state.profile_choice
+    if selected == "manual":
+        return
+    for feature, key, low, high, step, unit in FEATURES_UI:
+        st.session_state[key] = EXAMPLES[selected][feature]
+    st.session_state.skin_missing = False
+    st.session_state.insulin_missing = False
+
+language_options = ["en","ar"]
+if hasattr(st, "segmented_control"):
+    st.session_state.language = st.segmented_control(
+        "Language / اللغة", language_options, default=st.session_state.language,
+        format_func=lambda x: "EN" if x=="en" else "عربي", key="language_control",
+        label_visibility="collapsed",
+    )
+else:
+    st.session_state.language = st.radio(
+        "Language / اللغة", language_options, horizontal=True,
+        index=language_options.index(st.session_state.language),
+        format_func=lambda x: "EN" if x=="en" else "عربي", label_visibility="collapsed",
+    )
+lang = st.session_state.language
+t = T[lang]
+rtl = lang == "ar"
+st.markdown(f'<div dir="{"rtl" if rtl else "ltr"}" class="hl-top"><div class="hl-brand"><i class="hl-dot"></i>Diabetes Risk Analysis</div><div></div></div>', unsafe_allow_html=True)
+
+step_active = "results" if st.session_state.page == "results" else "input"
+st.markdown(
+    f'<div dir="{"rtl" if rtl else "ltr"}" class="hl-step"><span class="{"active" if step_active=="input" else ""}">{t["step_one"]}</span><span class="{"active" if step_active=="results" else ""}">{t["step_two"]}</span></div>',
+    unsafe_allow_html=True,
+)
+
+@st.cache_resource(show_spinner=False)
 def get_bundle():
     return train_and_evaluate(DATA_PATH)
 
+def show_error():
+    st.markdown(
+        f'<div class="hl-card" style="max-width:640px;margin:50px auto;padding:48px;text-align:center">'
+        f'<div style="width:72px;height:72px;border-radius:50%;background:var(--neu-bg);color:var(--neu-t);font-size:40px;font-weight:700;margin:0 auto 20px">!</div>'
+        f'<h2 style="font-size:30px">{t["error_title"]}</h2><p>{t["error_body"]}</p></div>',
+        unsafe_allow_html=True,
+    )
+    c1,c2=st.columns(2)
+    with c1:
+        if st.button(t["try_again"],type="primary",use_container_width=True):
+            st.session_state.analysis_error=False
+            st.session_state.page="input"
+            st.rerun()
+    with c2:
+        if st.button(t["edit_answers"],type="secondary",use_container_width=True):
+            st.session_state.analysis_error=False
+            st.session_state.page="input"
+            st.rerun()
+
 try:
     bundle = get_bundle()
-except Exception as exc:
-    st.error(t["error"]); st.exception(exc); st.stop()
+except Exception:
+    bundle = None
+    st.session_state.analysis_error = True
+    st.session_state.page = "error"
 
-c1,c2 = st.columns(2)
-with c1:
-    if st.button("01 · "+t["input"], use_container_width=True):
-        st.session_state.page="input"; st.rerun()
-with c2:
-    if st.button("02 · "+t["results"], use_container_width=True, disabled=st.session_state.assessment is None):
-        st.session_state.page="results"; st.rerun()
-
-if st.session_state.page=="input":
-    st.markdown("### "+t["input"]); st.caption(t["intro"])
-    demos=[t["manual"],t["low_demo"],t["mid_demo"],t["high_demo"]]
-    choice=st.selectbox(t["demo"],demos)
-    examples={
-      t["low_demo"]:{"Pregnancies":1,"Glucose":92,"BloodPressure":68,"SkinThickness":24,"Insulin":90,"BMI":23.5,"DiabetesPedigreeFunction":.20,"Age":24},
-      t["mid_demo"]:{"Pregnancies":3,"Glucose":125,"BloodPressure":76,"SkinThickness":29,"Insulin":130,"BMI":31.0,"DiabetesPedigreeFunction":.55,"Age":35},
-      t["high_demo"]:{"Pregnancies":7,"Glucose":175,"BloodPressure":88,"SkinThickness":38,"Insulin":210,"BMI":39.0,"DiabetesPedigreeFunction":1.10,"Age":48},
-    }
-    d=examples.get(choice,{"Pregnancies":1,"Glucose":110,"BloodPressure":70,"SkinThickness":25,"Insulin":100,"BMI":27.0,"DiabetesPedigreeFunction":.40,"Age":30})
-    with st.form("health_inputs"):
-      left,right=st.columns(2)
-      with left:
-        preg=st.number_input(t["preg"],0,20,int(d["Pregnancies"]),key=f"preg_{choice}")
-        glucose=st.number_input(t["glucose"],1.0,300.0,float(d["Glucose"]),key=f"glucose_{choice}")
-        bp=st.number_input(t["bp"],1.0,150.0,float(d["BloodPressure"]),key=f"bp_{choice}")
-        skin_missing=st.checkbox(t["unknown"]+" — "+t["skin"],key=f"skin_missing_{choice}")
-        skin=st.number_input(t["skin"],1.0,100.0,float(d["SkinThickness"]),key=f"skin_{choice}",disabled=skin_missing)
-      with right:
-        age=st.number_input(t["age"],21,100,int(d["Age"]),key=f"age_{choice}")
-        bmi=st.number_input(t["bmi"],10.0,70.0,float(d["BMI"]),key=f"bmi_{choice}")
-        insulin_missing=st.checkbox(t["unknown"]+" — "+t["insulin"],key=f"insulin_missing_{choice}")
-        insulin=st.number_input(t["insulin"],1.0,900.0,float(d["Insulin"]),key=f"insulin_{choice}",disabled=insulin_missing)
-        pedigree=st.number_input(t["pedigree"],0.0,3.0,float(d["DiabetesPedigreeFunction"]),step=.01,key=f"pedigree_{choice}",help=t["pedigree_help"])
-      submitted=st.form_submit_button(t["analyze"],use_container_width=True,type="primary")
+if st.session_state.page == "input":
+    st.markdown(f'<div dir="{"rtl" if rtl else "ltr"}"><h1>{t["title"]}</h1><p class="hl-sub">{t["intro"]}</p></div>', unsafe_allow_html=True)
+    profile_order=["manual","low","moderate","high"]
+    if hasattr(st,"segmented_control"):
+        st.segmented_control(
+            t["demo"], profile_order, default=st.session_state.profile_choice,
+            format_func=lambda x: PROFILE_LABELS[lang][x], key="profile_choice",
+            on_change=apply_profile, label_visibility="visible",
+        )
+    else:
+        st.selectbox(t["demo"],profile_order,index=profile_order.index(st.session_state.profile_choice),
+            format_func=lambda x: PROFILE_LABELS[lang][x],key="profile_choice",on_change=apply_profile)
+    columns = st.columns(4)
+    for i,(feature,key,minimum,maximum,step,unit) in enumerate(FEATURES_UI):
+        with columns[i%4]:
+            with st.container(border=True):
+                st.markdown(f'<div class="hl-field-label">{FIELD_LABEL[lang][feature]}</div>',unsafe_allow_html=True)
+                missing = key in ("skin","insulin") and st.checkbox(
+                    t["unknown"],key="skin_missing" if key=="skin" else "insulin_missing",
+                    help=t["unknown_help"],
+                )
+                if missing:
+                    st.markdown(f'<div class="hl-value" style="font-size:21px;color:var(--t3)">{t["not_available"]}</div>',unsafe_allow_html=True)
+                else:
+                    value=st.session_state[key]
+                    shown=f"{value:g}" if isinstance(value,float) else str(value)
+                    st.markdown(f'<div class="hl-value"><span class="num">{shown}</span> <span class="hl-unit">{unit}</span></div>',unsafe_allow_html=True)
+                st.slider(
+                    FIELD_LABEL[lang][feature],min_value=minimum,max_value=maximum,
+                    value=st.session_state[key],step=step,key=key,
+                    disabled=bool(missing),label_visibility="collapsed",
+                )
+    entered=8
+    ready=not (st.session_state.skin_missing and st.session_state.insulin_missing and False)
+    status_text=f"{entered} of 8 {t['ready']}" if ready else f"{entered} of 8 {t['entered']}"
+    st.markdown(
+        f'<div style="display:flex;align-items:center;justify-content:space-between;gap:18px;margin:22px 0 8px">'
+        f'<span style="font-size:13px;color:var(--low-t);font-weight:650">{status_text}</span>'
+        f'<div style="flex:1;max-width:260px;height:4px;border-radius:9px;background:var(--fill);overflow:hidden"><div style="width:100%;height:4px;background:var(--low)"></div></div></div>',
+        unsafe_allow_html=True,
+    )
     st.caption(t["data_note"])
-    if submitted:
-      values={"Pregnancies":preg,"Glucose":glucose,"BloodPressure":bp,"SkinThickness":None if skin_missing else skin,"Insulin":None if insulin_missing else insulin,"BMI":bmi,"DiabetesPedigreeFunction":pedigree,"Age":age}
-      try:
-        probability=predict_probability(bundle,values); band,_=risk_band(probability)
-        st.session_state.assessment={"values":values,"probability":probability,"band":band}
-        st.session_state.page="results"; st.rerun()
-      except Exception as exc: st.error(str(exc))
+    if st.button(t["analyze"],type="primary",use_container_width=True,disabled=bundle is None):
+        values={}
+        for feature,key,minimum,maximum,step,unit in FEATURES_UI:
+            values[feature] = None if (key=="skin" and st.session_state.skin_missing) or (key=="insulin" and st.session_state.insulin_missing) else st.session_state[key]
+        placeholder=st.empty()
+        placeholder.markdown(
+            f'<div class="hl-result"><div class="hl-skeleton" style="width:220px;height:20px"></div>'
+            f'<div class="hl-spinner"></div><div style="text-align:center;color:var(--t2);font-weight:600">{t["loading"]}</div>'
+            f'<div class="hl-skeleton" style="height:132px;width:78%;margin:30px 0"></div>'
+            f'<div class="hl-skeleton" style="height:150px;margin-top:20px"></div></div>',
+            unsafe_allow_html=True,
+        )
+        started=time.monotonic()
+        try:
+            probability=predict_probability(bundle,values)
+            band,_=risk_band(probability)
+            elapsed=time.monotonic()-started
+            if elapsed<.6: time.sleep(.6-elapsed)
+            placeholder.empty()
+            st.session_state.assessment={"values":values,"probability":probability,"band":band}
+            st.session_state.analysis_error=False
+            st.session_state.page="results"
+            st.rerun()
+        except Exception:
+            elapsed=time.monotonic()-started
+            if elapsed<.6: time.sleep(.6-elapsed)
+            placeholder.empty()
+            st.session_state.analysis_error=True
+            st.session_state.page="error"
+            st.rerun()
+
+elif st.session_state.page == "error" or st.session_state.analysis_error:
+    show_error()
+
 else:
     result=st.session_state.assessment
-    if result is None: st.info(t["intro"]); st.stop()
-    band=result["band"]; probability=result["probability"]; color={"low":"#347B5B","moderate":"#B17A24","high":"#B94E3E"}[band]
-    st.markdown("### "+t["results"])
-    st.markdown(f'<div class="risk" dir="{rtl}"><div style="color:#718079">{t["estimated"]}</div><div class="risk-number" style="color:{color}">{probability*100:.1f}%</div><div style="display:inline-block;background:{color}18;color:{color};padding:.35rem .75rem;border-radius:99px;font-weight:700;margin:.5rem 0">{t[band]}</div><p>{t[band+"_sentence"]}</p></div>',unsafe_allow_html=True)
-    st.markdown("### "+t["advice"])
-    for item in recommendations(band,language):
-      with st.container(border=True):
-        st.markdown("**"+item["title"]+"**"); st.write(item["message"])
-    st.markdown("### "+t["inputs"])
-    values=result["values"]; cols=st.columns(2)
-    labels_ar={"Pregnancies":"عدد مرات الحمل","Glucose":"جلوكوز بعد ساعتين","BloodPressure":"ضغط الدم الانبساطي","SkinThickness":"سُمك ثنية الجلد","Insulin":"الإنسولين بعد ساعتين","BMI":"مؤشر كتلة الجسم","DiabetesPedigreeFunction":"مؤشر التاريخ العائلي","Age":"العمر"}
-    for i,feature in enumerate(FEATURES):
-      value=values[feature]
-      shown=t["not_available"] if value is None else str(value)
-      cols[i%2].metric(labels_ar[feature] if language=="ar" else FEATURE_LABELS[feature],shown)
-    st.markdown("### "+t["model"])
-    st.write("**"+t["selected"]+":** "+bundle["model_name"])
-    st.caption(f'{bundle["rows"]} {t["records"]} · {bundle["train_rows"]} {t["train"]} / {bundle["test_rows"]} {t["heldout"]}' if language=="ar" else f'{bundle["rows"]} records · {bundle["train_rows"]} train / {bundle["test_rows"]} held-out test')
-    st.markdown("**"+t["metrics"]+"**")
-    metric_list=[("accuracy",t["accuracy"]),("precision",t["precision"]),("recall",t["recall"]),("f1",t["f1"]),("roc_auc",t["auc"])]
-    metric_cols=st.columns(5)
-    for col,(key,label) in zip(metric_cols,metric_list): col.metric(label,f'{bundle["metrics"][key]*100:.1f}%')
-    with st.expander(t["comparison"] if language=="ar" else "Model comparison"):
-      for row in bundle["comparisons"]: st.write(f'{row["model"]} — CV ROC-AUC: {row["cv_roc_auc"]:.3f}')
-    st.warning(t["disclaimer_text"]); st.caption(t["data_note"])
-    if st.button(t["back"],use_container_width=True): st.session_state.page="input"; st.rerun()
+    if result is None:
+        st.session_state.page="input"
+        st.rerun()
+    band=result["band"]
+    probability=float(result["probability"])
+    pct=probability*100
+    band_class={"low":"lvl-low","moderate":"lvl-mod","high":"lvl-high"}[band]
+    active_zone={"low":"low","moderate":"mod","high":"high"}[band]
+    st.markdown(f'<div dir="{"rtl" if rtl else "ltr"}"><h1>{t["results"]}</h1><p class="hl-sub">{t["subtitle"]}</p></div>',unsafe_allow_html=True)
+    left,right=st.columns([1,1.05],gap="large")
+    with left:
+        st.markdown(
+            f'<div class="hl-result {band_class}" dir="{"rtl" if rtl else "ltr"}">'
+            f'<div class="hl-eyebrow">{t["estimated"]}</div>'
+            f'<div class="hl-prob">{pct:.1f}%</div>'
+            f'<div class="hl-pill">{t[band]}</div>'
+            f'<p class="hl-sentence">{t[band+"_sentence"]}</p>'
+            f'<div class="hl-meter" style="--p:{pct:.1f}%"><div class="hl-track">'
+            f'<div class="hl-zone low {"on" if active_zone=="low" else ""}"></div>'
+            f'<div class="hl-zone mod {"on" if active_zone=="mod" else ""}"></div>'
+            f'<div class="hl-zone high {"on" if active_zone=="high" else ""}"></div>'
+            f'</div><div class="hl-knob"></div><div class="hl-zone-labels">'
+            f'<span class="{"on" if active_zone=="low" else ""}">{t["low"]}</span>'
+            f'<span class="{"on" if active_zone=="mod" else ""}">{t["moderate"]}</span>'
+            f'<span class="{"on" if active_zone=="high" else ""}">{t["high"]}</span>'
+            f'</div><div class="hl-caption">{t["zone_caption"]}</div></div></div>',
+            unsafe_allow_html=True,
+        )
+    with right:
+        st.markdown(f"### {t['advice']}")
+        items=recommendations(band,lang)
+        rec_cols=st.columns(2)
+        for i,item in enumerate(items):
+            with rec_cols[i%2]:
+                with st.container(border=True):
+                    st.markdown(f'<div class="hl-rec-title"><span style="color:var(--acc)">●</span> {item["title"]}</div><p class="hl-rec-body">{item["message"]}</p>',unsafe_allow_html=True)
+        st.markdown(f"### {t['inputs']}")
+        values=result["values"]
+        chips=[]
+        for feature in FEATURES:
+            value=values[feature]
+            shown=t["not_available"] if value is None else str(value)
+            chips.append(f'<span class="hl-chip">{FIELD_LABEL[lang][feature]} <b>{shown}</b></span>')
+        st.markdown('<div class="hl-inputs">'+''.join(chips)+'</div>',unsafe_allow_html=True)
+    st.markdown(
+        f'<div class="hl-disclaimer" dir="{"rtl" if rtl else "ltr"}"><b>{t["not_diagnosis"]}</b> {t["disclaimer_text"]}</div>',
+        unsafe_allow_html=True,
+    )
+    with st.expander(t["model"]):
+        st.write(f'**{t["selected"]}:** {bundle["model_name"]}')
+        metric_list=[("accuracy",t["accuracy"]),("precision",t["precision"]),("recall",t["recall"]),("f1",t["f1"]),("roc_auc",t["auc"])]
+        metric_cols=st.columns(5)
+        for col,(key,label) in zip(metric_cols,metric_list):
+            col.metric(label,f'{bundle["metrics"][key]*100:.1f}%')
+        for row in bundle["comparisons"]:
+            st.write(f'{row["model"]} — CV ROC-AUC: {row["cv_roc_auc"]:.3f}')
+    st.caption(t["data_note"])
+    if st.button(t["back"],type="secondary",use_container_width=True):
+        st.session_state.page="input"
+        st.rerun()
 
-st.divider(); st.caption(t["footer"])
+st.markdown(f'<div class="hl-footer">{t["footer"]}</div>',unsafe_allow_html=True)
