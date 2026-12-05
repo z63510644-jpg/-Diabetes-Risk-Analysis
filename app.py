@@ -151,7 +151,8 @@ transition:transform 380ms var(--spring),filter 120ms,background 180ms;
 .hl-progress{height:4px;background:var(--fill);border-radius:9px;overflow:hidden;margin-top:8px}
 .hl-progress>span{display:block;height:4px;background:var(--acc)}
 .hl-progress.ready>span{background:var(--low)}
-.hl-bottom-marker{display:none}
+.hl-bottom-marker,.hl-rtl-marker,.hl-stepper-marker{display:none}
+.element-container:has(.hl-rtl-marker),.element-container:has(.hl-stepper-marker){height:0!important;margin:0!important;padding:0!important}
 [data-testid="stVerticalBlock"]:has(>.element-container .hl-stepper-marker){position:relative;max-width:380px;margin:8px auto 20px;background:var(--fill);padding:3px;border-radius:20px}
 [data-testid="stVerticalBlock"]:has(>.element-container .hl-stepper-marker)::before{content:"";position:absolute;top:3px;left:3px;width:calc(50% - 4.5px);height:34px;background:#fff;border-radius:17px;box-shadow:var(--sh-seg);transition:transform 500ms var(--spring) 50ms}
 [data-testid="stVerticalBlock"]:has(.hl-stepper-marker.results)::before{transform:translateX(100%)}
