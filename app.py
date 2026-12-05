@@ -85,16 +85,17 @@ transition:transform 380ms var(--spring),filter 120ms,background 180ms;
 .hl-eyebrow{font-size:15px;font-weight:500;color:var(--t2);margin-bottom:12px}
 .hl-prob{font-size:clamp(96px,10.4vw,150px);line-height:1;font-weight:700;letter-spacing:-.05em;color:var(--ct);font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
 .hl-pill{display:inline-block;background:var(--cb);color:var(--ct);padding:8px 18px;border-radius:20px;font-size:17px;font-weight:700;margin-top:10px;opacity:1}
-.hl-result.hl-enter .hl-pill{opacity:0;animation:hl-pill 500ms var(--spring) 1900ms forwards}
+.hl-result.hl-enter .hl-pill{opacity:0;animation:hl-pill 500ms var(--spring) 2300ms forwards}
 @keyframes hl-pill{from{opacity:0;transform:scale(.75)}to{opacity:1;transform:scale(1)}}
 .hl-sentence{font-size:16px;line-height:1.55;color:var(--t2);margin-top:16px}
 .hl-meter{position:absolute;inset-inline:36px;bottom:112px;padding-top:10px}
 .hl-track{height:12px;display:flex;gap:3px;border-radius:6px;overflow:hidden;direction:ltr}
 .hl-zone{height:12px;opacity:.35}
-.hl-zone.low{width:30%;background:var(--low)}
-.hl-zone.mod{width:30%;background:var(--mod)}
-.hl-zone.high{width:40%;background:var(--high)}
-.hl-zone.on{opacity:1;animation:hl-zone 500ms var(--spring) 1900ms both}
+.hl-zone.low{flex:30 1 0;background:var(--low)}
+.hl-zone.mod{flex:30 1 0;background:var(--mod)}
+.hl-zone.high{flex:40 1 0;background:var(--high)}
+.hl-zone.on{opacity:1}
+.hl-result.hl-enter .hl-zone.on{animation:hl-zone 500ms var(--spring) 2300ms both}
 @keyframes hl-zone{from{opacity:.35}to{opacity:1}}
 .hl-knob{position:absolute;top:1px;left:var(--p);transform:translateX(-50%);width:28px;height:28px;border:4px solid white;border-radius:50%;background:var(--ct);box-shadow:var(--sh-knob)}
 .hl-result.hl-enter .hl-knob{left:0;animation:hl-knob 1500ms var(--spring) 750ms forwards}
@@ -148,14 +149,15 @@ transition:transform 380ms var(--spring),filter 120ms,background 180ms;
 .hl-count .hl-final{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @keyframes hl-count-int{to{--ip:var(--target-int)}}
 @keyframes hl-count-dec{0%,50%{--dp:0}to{--dp:var(--target-dec)}}
-.hl-count{animation:hl-count-int 2s var(--count) 250ms forwards,hl-count-dec 800ms var(--count) 1450ms forwards}
+.hl-count{animation:hl-count-int 2s var(--count) 650ms forwards,hl-count-dec 800ms var(--count) 1850ms forwards}
 [dir="rtl"] .stApp,[dir="rtl"] .block-container{font-family:var(--font-ar)}
 [dir="rtl"] *{letter-spacing:0!important}
 [dir="rtl"] [data-testid="stHorizontalBlock"]{direction:rtl}
 [dir="rtl"] .hl-top,[dir="rtl"] .hl-step{direction:rtl}
 [dir="rtl"] .hl-prob,[dir="rtl"] .hl-chip b,[dir="rtl"] .num,[dir="rtl"] .unit,[dir="rtl"] .val{direction:ltr;unicode-bidi:isolate}
 [dir="rtl"] .hl-track{flex-direction:row-reverse}[dir="rtl"] .hl-zone-labels{flex-direction:row-reverse}
-[dir="rtl"] .hl-knob{left:auto;right:0;transform:translateX(50%);animation-name:hl-knob-rtl}
+[dir="rtl"] .hl-knob{left:auto;right:var(--p);transform:translateX(50%);animation-name:none}
+[dir="rtl"] .hl-result.hl-enter .hl-knob{right:0;animation:hl-knob-rtl 1500ms var(--spring) 750ms forwards}
 @keyframes hl-knob-rtl{to{right:var(--p)}}
 @media(max-width:760px){
 .block-container{padding:12px 16px 104px}
@@ -353,6 +355,12 @@ with step_cols[1]:
         set_page("results")
         st.rerun()
 
+screen_name = st.session_state.page
+screen_changed = screen_name != st.session_state.get("entered_screen")
+if screen_changed:
+    st.session_state.entered_screen = screen_name
+enter_class = "hl-enter" if screen_changed else ""
+
 @st.cache_resource(show_spinner=False)
 def get_bundle():
     return train_and_evaluate(DATA_PATH)
@@ -366,7 +374,7 @@ def render_disclaimer():
 
 def render_skeleton():
     st.markdown(
-        '<div class="hl-result" style="height:508px;display:flex;flex-direction:column;justify-content:center">'
+        f'<div class="hl-result {enter_class}" style="height:508px;display:flex;flex-direction:column;justify-content:center">'
         '<div class="hl-skeleton" style="width:220px;height:20px"></div>'
         '<div class="hl-spinner"></div>'
         f'<div style="text-align:center;color:var(--t2);font-size:17px;font-weight:500">{t["loading"]}</div>'
@@ -384,7 +392,7 @@ def render_skeleton():
 
 def show_error():
     st.markdown(
-        f'<div class="hl-error hl-enter" dir="{"rtl" if rtl else "ltr"}"><div class="hl-error-icon">!</div>'
+        f'<div class="hl-error {enter_class}" dir="{"rtl" if rtl else "ltr"}"><div class="hl-error-icon">!</div>'
         f'<h2>{t["error_title"]}</h2><p style="font-size:17px;line-height:26px">{t["error_body"]}</p></div>',
         unsafe_allow_html=True,
     )
@@ -399,7 +407,7 @@ def show_error():
             st.rerun()
 
 if st.session_state.page == "input":
-    st.markdown(f'<div class="hl-enter" dir="{"rtl" if rtl else "ltr"}"><h1>{t["title"]}</h1><p class="hl-sub">{t["intro"]}</p></div>',unsafe_allow_html=True)
+    st.markdown(f'<div class="{enter_class}" dir="{"rtl" if rtl else "ltr"}"><h1>{t["title"]}</h1><p class="hl-sub">{t["intro"]}</p></div>',unsafe_allow_html=True)
     profile_order=["manual","low","moderate","high"]
     columns = st.columns(4)
     entered = 0
@@ -514,7 +522,7 @@ elif st.session_state.page == "recommendations":
         f'<span class="hl-pill" style="opacity:1;animation:none">{t[band]}</span>'
         f'<div class="hl-meter" style="position:relative;inset:auto;flex:1;margin:0;--p:{pct:.1f}%;--wlow:{low_edge}%;--wmod:{high_edge-low_edge}%;--whigh:{100-high_edge}%">'
         f'<div class="hl-track"><div class="hl-zone low {"on" if active_zone=="low" else ""}" style="width:{low_edge}%"></div>'
-        f'<div class="hl-zone mod {"on" if active_zone=="moderate" else ""}" style="width:{high_edge-low_edge}%"></div>'
+        f'<div class="hl-zone mod {"on" if active_zone=="moderate" else ""}" style="flex:{high_edge-low_edge} 1 0"></div>'
         f'<div class="hl-zone high {"on" if active_zone=="high" else ""}" style="width:{100-high_edge}%"></div></div>'
         f'<div class="hl-knob" style="{"right" if rtl else "left"}:{pct}%"></div></div></div>',
         unsafe_allow_html=True,
@@ -556,20 +564,20 @@ else:
             f'<span class="hl-final">{pct:.1f}%</span></span>' if countup else f'{pct:.1f}%'
         )
         st.markdown(
-            f'<div class="hl-result {band_class}" dir="{"rtl" if rtl else "ltr"}">'
+            f'<div class="hl-result {band_class} {enter_class}" dir="{"rtl" if rtl else "ltr"}">'
             f'<div class="hl-eyebrow">{t["estimated"]}</div>'
             f'<div class="hl-prob">{number_html}</div>'
             f'<div class="hl-pill">{t[band]}</div>'
             f'<p class="hl-sentence">{t[band+"_sentence"]}</p>'
             f'<div class="hl-meter" style="--p:{pct:.1f}%;--wlow:{low_edge}%;--wmod:{high_edge-low_edge}%;--whigh:{100-high_edge}%">'
             f'<div class="hl-track">'
-            f'<div class="hl-zone low {"on" if active_zone=="low" else ""}" style="width:{low_edge}%"></div>'
+            f'<div class="hl-zone low {"on" if active_zone=="low" else ""}" style="flex:{low_edge} 1 0"></div>'
             f'<div class="hl-zone mod {"on" if active_zone=="moderate" else ""}" style="width:{high_edge-low_edge}%"></div>'
-            f'<div class="hl-zone high {"on" if active_zone=="high" else ""}" style="width:{100-high_edge}%"></div>'
+            f'<div class="hl-zone high {"on" if active_zone=="high" else ""}" style="flex:{100-high_edge} 1 0"></div>'
             f'</div><div class="hl-knob"></div><div class="hl-zone-labels">'
-            f'<span class="{"on" if active_zone=="low" else ""}">{t["low"]}</span>'
-            f'<span class="{"on" if active_zone=="moderate" else ""}">{t["moderate"]}</span>'
-            f'<span class="{"on" if active_zone=="high" else ""}">{t["high"]}</span>'
+            f'<span class="{"on" if active_zone=="low" else ""}" style="flex:{low_edge} 1 0">{t["low"]}</span>'
+            f'<span class="{"on" if active_zone=="moderate" else ""}" style="flex:{high_edge-low_edge} 1 0">{t["moderate"]}</span>'
+            f'<span class="{"on" if active_zone=="high" else ""}" style="flex:{100-high_edge} 1 0">{t["high"]}</span>'
             f'</div><div class="hl-caption">{t["zone_caption"]}</div></div></div>',
             unsafe_allow_html=True,
         )
