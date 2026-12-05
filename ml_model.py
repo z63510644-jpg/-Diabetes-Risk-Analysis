@@ -57,7 +57,7 @@ def build_searches(seed: int = 42):
     return {
         "Logistic Regression": (_pipeline(LogisticRegression(max_iter=2000, class_weight="balanced", random_state=seed)), {"model__C": [0.1, 1.0, 10.0]}),
         "Random Forest": (_pipeline(RandomForestClassifier(random_state=seed)), {"model__n_estimators": [200, 400], "model__max_depth": [None, 6], "model__min_samples_leaf": [1, 3]}),
-        "Support Vector Machine": (_pipeline(SVC(probability=True, class_weight="balanced", random_state=seed)), {"model__C": [0.5, 1.0, 2.0], "model__kernel": ["rbf"]}),
+        "Support Vector Machine": (_pipeline(SVC(class_weight="balanced", random_state=seed)), {"model__C": [0.5, 1.0, 2.0], "model__kernel": ["rbf"]}),
         "K-Nearest Neighbors": (_pipeline(KNeighborsClassifier()), {"model__n_neighbors": [5, 9, 15], "model__weights": ["uniform", "distance"]}),
         "Decision Tree": (_pipeline(DecisionTreeClassifier(random_state=seed)), {"model__max_depth": [3, 5, None], "model__min_samples_leaf": [2, 5]}),
         "Gradient Boosting": (_pipeline(GradientBoostingClassifier(random_state=seed)), {"model__n_estimators": [100, 200], "model__learning_rate": [0.03, 0.1], "model__max_depth": [1, 2]}),
