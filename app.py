@@ -47,6 +47,7 @@ p{color:var(--t2)}
 header{background:transparent!important}
 .hl-top{height:64px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--sep);margin-bottom:8px}
 .hl-brand{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:var(--t1)}
+[data-testid="stHorizontalBlock"]:has(.hl-brand){height:64px;align-items:center;border-bottom:1px solid var(--sep);margin-bottom:8px}
 .hl-dot{width:12px;height:12px;border-radius:50%;background:var(--acc);display:inline-block}
 .hl-step{width:min(380px,100%);height:40px;margin:8px auto 34px;background:var(--fill);padding:3px;border-radius:20px;display:flex;gap:3px}
 .hl-step span{width:50%;height:34px;padding:8px 5px;border-radius:17px;text-align:center;font-size:14px;font-weight:600;line-height:18px;color:var(--t2)}
@@ -185,7 +186,7 @@ T = {
 "disclaimer":"Important limitation","disclaimer_text":"This is an educational model, not a medical device or diagnosis. Its 768 training records are from women aged 21+ of Pima heritage. The percentage is calibrated to this limited dataset and is not a validated personal or future-onset probability for other populations. Confirm health concerns with a qualified healthcare professional. Low / Moderate / High bands are display-only cutoffs, not clinical thresholds.",
 "data_note":"The source dataset records 2-hour glucose tolerance measurements, not fasting glucose. Zero values for glucose, blood pressure, skinfold, insulin, and BMI are treated as missing and imputed during training.",
 "footer":"No entered health information is saved to a database by this app.","error":"The model could not be loaded. Check that data/diabetes.csv is included and dependencies are installed.","unknown_help":"Leave this measurement unavailable; the model will impute a training-set median.","inputs":"Inputs used for this estimate","not_available":"Not available",
-"loading":"Analyzing your information…","not_diagnosis":"Not a diagnosis.","try_again":"Try again","edit_answers":"Edit my answers","error_title":"We couldn't complete the analysis","error_body":"Your information was not saved. Please try again.","ready":"ready","entered":"entered","zone_caption":"Illustrative bands, not clinical cut-offs","step_one":"1 · Health information","step_two":"2 · Your results"
+"loading":"Analyzing your information…","not_diagnosis":"Not a diagnosis.","try_again":"Try again","edit_answers":"Edit my answers","error_title":"We couldn't complete the analysis","error_body":"Your information was not saved. Please try again.","ready":"ready","entered":"entered","zone_caption":"Illustrative bands, not clinical cut-offs","step_one":"1 · Health information","step_two":"2 · Your results","next_steps":"What to do next"
 },
 "ar": {
 "eyebrow":"أداة تعليمية للتوعية الصحية","title":"تحليل مخاطر السكري","subtitle":"نموذج تعليمي للتعلم الآلي يحوّل المؤشرات الصحية إلى تقدير مفهوم.",
@@ -198,7 +199,7 @@ T = {
 "disclaimer":"حدود مهمة للنموذج","disclaimer_text":"هذا نموذج تعليمي وليس جهازًا طبيًا أو تشخيصًا. تحتوي بيانات التدريب البالغ عددها 768 سجلًا على نساء من أصول بيما بعمر 21 عامًا فأكثر. النسبة مُعايرة لهذه البيانات المحدودة، ولا تمثل احتمالًا شخصيًا أو توقعًا مستقبليًا مثبتًا لباقي الفئات السكانية. ناقش أي مخاوف صحية مع مختص مؤهل. وتصنيفات منخفض/متوسط/مرتفع حدود عرض توضيحية وليست حدودًا طبية.",
 "data_note":"تحتوي البيانات الأصلية على قياس الجلوكوز بعد ساعتين من اختبار تحمّل الجلوكوز، وليس سكر الصيام. تُعامل القيم الصفرية للجلوكوز والضغط وسُمك الجلد والإنسولين وBMI كقيم مفقودة ويُعوّض عنها أثناء التدريب.",
 "footer":"لا يحفظ التطبيق البيانات الصحية التي تدخلها في قاعدة بيانات.","records":"سجلًا","train":"تدريب","heldout":"اختبار منفصل","comparison":"مقارنة النماذج","error":"تعذر تحميل النموذج. تأكد من وجود data/diabetes.csv وتثبيت المكتبات المطلوبة.","unknown_help":"اترك القياس غير متوفر؛ سيعوّض النموذج عنه بوسيط بيانات التدريب.","inputs":"المدخلات المستخدمة في هذا التقدير","not_available":"غير متوفر",
-"loading":"جارٍ تحليل البيانات…","not_diagnosis":"هذا ليس تشخيصًا.","try_again":"إعادة المحاولة","edit_answers":"تعديل إجاباتي","error_title":"تعذّر إكمال التحليل","error_body":"لم يتم حفظ معلوماتك. يُرجى المحاولة مرة أخرى.","ready":"جاهزة","entered":"مدخلة","zone_caption":"نطاقات توضيحية وليست حدودًا طبية","step_one":"1 · البيانات الصحية","step_two":"2 · النتيجة"
+"loading":"جارٍ تحليل البيانات…","not_diagnosis":"هذا ليس تشخيصًا.","try_again":"إعادة المحاولة","edit_answers":"تعديل إجاباتي","error_title":"تعذّر إكمال التحليل","error_body":"لم يتم حفظ معلوماتك. يُرجى المحاولة مرة أخرى.","ready":"جاهزة","entered":"مدخلة","zone_caption":"نطاقات توضيحية وليست حدودًا طبية","step_one":"1 · البيانات الصحية","step_two":"2 · النتيجة","next_steps":"ما الخطوة التالية؟"
 }
 }
 
@@ -308,7 +309,6 @@ def start_analysis(values):
 lang = st.session_state.language
 t = T[lang]
 rtl = lang == "ar"
-st.markdown('<div class="hl-top">', unsafe_allow_html=True)
 top_left, top_right = st.columns([4,1], vertical_alignment="center")
 with top_left:
     st.markdown('<div class="hl-brand"><i class="hl-dot"></i>Diabetes Risk Analysis</div>', unsafe_allow_html=True)
@@ -325,7 +325,6 @@ with top_right:
             format_func=lambda x: "EN" if x == "en" else "عربي",
             on_change=language_changed, horizontal=True, label_visibility="collapsed",
         )
-st.markdown('</div>', unsafe_allow_html=True)
 lang = st.session_state.language
 t = T[lang]
 rtl = lang == "ar"
@@ -349,8 +348,9 @@ def get_bundle():
     return train_and_evaluate(DATA_PATH)
 
 def render_disclaimer():
+    band_class = {"low":"lvl-low","moderate":"lvl-mod","high":"lvl-high"}[st.session_state.assessment["band"]]
     st.markdown(
-        f'<div class="hl-disclaimer lvl-{{"low":"low","moderate":"mod","high":"high"}[st.session_state.assessment["band"]]}" dir="{"rtl" if rtl else "ltr"}"><b>{t["not_diagnosis"]}</b> {t["disclaimer_text"]}</div>',
+        f'<div class="hl-disclaimer {band_class}" dir="{"rtl" if rtl else "ltr"}"><b>{t["not_diagnosis"]}</b> {t["disclaimer_text"]}</div>',
         unsafe_allow_html=True,
     )
 
@@ -510,7 +510,7 @@ elif st.session_state.page == "recommendations":
         f'<div class="hl-track"><div class="hl-zone low {"on" if active_zone=="low" else ""}" style="width:{low_edge}%"></div>'
         f'<div class="hl-zone mod {"on" if active_zone=="moderate" else ""}" style="width:{high_edge-low_edge}%"></div>'
         f'<div class="hl-zone high {"on" if active_zone=="high" else ""}" style="width:{100-high_edge}%"></div></div>'
-        f'<div class="hl-knob" style="left:{pct}%"></div></div></div>',
+        f'<div class="hl-knob" style="{"right" if rtl else "left"}:{pct}%"></div></div></div>',
         unsafe_allow_html=True,
     )
     items=recommendations(band,lang)
