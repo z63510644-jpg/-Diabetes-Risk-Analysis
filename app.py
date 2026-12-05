@@ -100,7 +100,7 @@ transition:transform 380ms var(--spring),filter 120ms,background 180ms;
 .hl-result.hl-enter .hl-pill{opacity:0;animation:hl-pill 500ms var(--spring) 2300ms forwards}
 @keyframes hl-pill{from{opacity:0;transform:scale(.75)}to{opacity:1;transform:scale(1)}}
 .hl-sentence{font-size:16px;line-height:1.55;color:var(--t2);margin-top:16px}
-.hl-meter{position:absolute;inset-inline:36px;bottom:112px;padding-top:10px}
+.hl-meter{position:absolute;inset-inline:36px;bottom:36px;padding-top:10px}
 .hl-track{height:12px;display:flex;gap:3px;border-radius:6px;overflow:hidden;direction:ltr}
 .hl-zone{height:12px;opacity:.35}
 .hl-zone.low{flex:30 1 0;background:var(--low)}
@@ -118,6 +118,7 @@ transition:transform 380ms var(--spring),filter 120ms,background 180ms;
 .hl-zone-labels .on{color:var(--ct)}
 .hl-caption{font-size:12px;color:var(--t3);margin-top:10px}
 .hl-rec-title{font-size:19px;line-height:24px;font-weight:600;color:var(--t1);margin:0 0 8px}
+.hl-rec-title span{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--acc);font-size:0;vertical-align:middle;transform:translateY(7px)}
 [data-testid="stVerticalBlockBorderWrapper"]:has(.hl-rec-title){height:150px;min-height:150px;padding:24px 26px}
 [data-testid="stVerticalBlockBorderWrapper"]:has(.hl-inputs){height:176px;min-height:176px;padding:20px 26px}
 .hl-rec-body{font-size:15px;line-height:22px;color:var(--t2);margin:0}
