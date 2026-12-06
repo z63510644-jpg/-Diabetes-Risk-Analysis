@@ -686,6 +686,10 @@ def start_analysis(values):
 lang = st.session_state.language
 t = T[lang]
 rtl = lang == "ar"
+if "theme" not in st.session_state:
+    st.session_state.theme = "light"
+if st.session_state.get("theme_control") is None:
+    st.session_state.theme_control = st.session_state.theme
 top_left, top_right, theme_col = st.columns([3.2,1,1], vertical_alignment="center")
 with top_left:
     st.markdown(f'<div class="hl-brand"><i class="hl-dot"></i>{t["title"]}</div>', unsafe_allow_html=True)
@@ -717,10 +721,6 @@ lang = st.session_state.language
 t = T[lang]
 rtl = lang == "ar"
 st.markdown(f'<div class="hl-rtl-marker {"rtl" if rtl else "ltr"}"></div>',unsafe_allow_html=True)
-if "theme" not in st.session_state:
-    st.session_state.theme = "light"
-if st.session_state.get("theme_control") is None:
-    st.session_state.theme_control = st.session_state.theme
 st.markdown(f'<div class="theme-marker theme-{st.session_state.theme}"></div>', unsafe_allow_html=True)
 
 is_results_step = st.session_state.page in ("loading","results","recommendations","error")
