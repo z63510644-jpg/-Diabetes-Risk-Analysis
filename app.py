@@ -402,6 +402,9 @@ div.stButton>button,[data-testid="stBaseButton-primary"],[data-testid="stBaseBut
 [data-testid="stVerticalBlock"]:has(> .element-container .hl-stepper-marker) [data-testid="stHorizontalBlock"]{width:100%!important;gap:0!important;padding:0!important;margin:0!important}
 [data-testid="stVerticalBlock"]:has(> .element-container .hl-stepper-marker) [data-testid="stColumn"]{flex:1 1 50%!important;width:50%!important;min-width:50%!important;max-width:50%!important}
 @media (max-width:760px){[data-testid="stMainBlockContainer"] h1{font-size:34px!important;line-height:42px!important}}
+
+/* Keep Streamlit header from intercepting mobile language-switch taps */
+header,[data-testid="stHeader"],[data-testid="stAppHeader"]{pointer-events:none!important}
 </style>
 """
 
