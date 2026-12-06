@@ -614,6 +614,10 @@ html:has(.theme-dark) [data-testid="stVerticalBlock"]:has(> [data-testid="stElem
 [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-fold.profile:not(.open)) .st-key-profile_choice{display:none!important}
 html body .hl-field-label{white-space:normal!important;overflow:hidden!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow-wrap:break-word!important;line-height:1.25!important}
 .hl-result .hl-prob,.hl-result .hl-prob *{color:var(--c,currentColor)!important;-webkit-text-fill-color:var(--c,currentColor)!important}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-bottom-marker){position:fixed!important;left:12px!important;right:12px!important;bottom:10px!important;top:auto!important;z-index:999!important;background:transparent!important;border-top:0!important;padding:0!important;margin:0!important}
+[data-testid="stMainBlockContainer"]{padding-bottom:190px!important}
+html body .hl-field-label{white-space:normal!important;overflow:hidden!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow-wrap:break-word!important;line-height:1.25!important}
+.hl-result .hl-prob,.hl-result .hl-prob *{color:var(--c,currentColor)!important;-webkit-text-fill-color:var(--c,currentColor)!important}
 </style>
 """
 
@@ -981,6 +985,7 @@ if st.session_state.page == "input":
                 format_func=lambda x: PROFILE_LABELS[lang][x],on_change=apply_profile,
                 horizontal=True,label_visibility="collapsed")
         with st.container():
+            st.markdown('<div class="hl-bottom-marker"></div>',unsafe_allow_html=True)
             st.markdown('<div class="hl-bar-card"></div>',unsafe_allow_html=True)
             bar_hint = t.get("fill_rest") or ("Fill the rest to analyze" if lang == "en" else "\u0643\u0645\u0651\u0644 \u0627\u0644\u0628\u0627\u0642\u064a \u0644\u0644\u062a\u062d\u0644\u064a\u0644")
             st.markdown(f'<div class="hl-bar-head"><span class="hl-ring">{entered}</span><span class="hl-status {"ready" if ready else ""}">{status_text}</span><span class="hl-hint">{bar_hint}</span></div>',unsafe_allow_html=True)
