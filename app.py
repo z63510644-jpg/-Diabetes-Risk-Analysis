@@ -556,6 +556,15 @@ html:has(.theme-dark) .status-label{color:rgba(255,255,255,.5)!important}
 }
 html:has(.theme-dark) body [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .rs-marker){background:rgba(10,16,32,.94)!important}
 
+.hl-acc-title{display:flex;align-items:center;min-height:40px;font-size:14px;font-weight:600;color:var(--t2)}
+.hl-fold{display:none}
+.st-key-profile_toggle,.st-key-strip_toggle{display:flex;justify-content:flex-end}
+.st-key-profile_toggle button,.st-key-strip_toggle button{width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--t3)!important;font-size:15px!important;line-height:1!important;border-radius:12px!important;transition:background .18s ease,color .18s ease!important}
+.st-key-profile_toggle button:hover,.st-key-strip_toggle button:hover{background:var(--fill)!important;color:var(--t1)!important}
+.st-key-profile_toggle button:focus-visible,.st-key-strip_toggle button:focus-visible{outline:4px solid var(--ring);outline-offset:2px}
+[data-testid="stVerticalBlock"]>[data-testid="stElementContainer"]:has(.hl-fold.profile:not(.open))~.st-key-profile_choice{display:none!important}
+[data-testid="stVerticalBlock"]>[data-testid="stElementContainer"]:has(.hl-fold.strip:not(.open))~[data-testid="stElementContainer"]:has(.hl-progress),
+[data-testid="stVerticalBlock"]>[data-testid="stElementContainer"]:has(.hl-fold.strip:not(.open))~.st-key-analyze_btn{display:none!important}
 </style>
 """
 
@@ -637,6 +646,8 @@ if "analysis_error" not in st.session_state: st.session_state.analysis_error = F
 if "profile_choice" not in st.session_state: st.session_state.profile_choice = "manual"
 if "countup_enabled" not in st.session_state: st.session_state.countup_enabled = False
 if "profile_animation" not in st.session_state: st.session_state.profile_animation = False
+if "profile_open" not in st.session_state: st.session_state.profile_open = True
+if "strip_open" not in st.session_state: st.session_state.strip_open = True
 if "loading_started" not in st.session_state: st.session_state.loading_started = 0.0
 if "recommendation_view" not in st.session_state: st.session_state.recommendation_view = False
 for feature, key, minimum, maximum, step, unit in FEATURES_UI:
@@ -905,23 +916,34 @@ if st.session_state.page == "input":
     status_text = (f"{entered} / 8 {t['ready']}" if ready else f"{entered} / 8 {t['entered']}") if rtl else (f"{entered} of 8 {t['ready']}" if ready else f"{entered} of 8 {t['entered']}")
     progress_class = "ready" if ready else ""
     progress = entered / 8 * 100
+    ph_col,pt_col = st.columns([1,0.14],vertical_alignment="center")
+    with ph_col:
+        st.markdown(f'<div class="status-label hl-acc-title">{t["demo"]}</div>',unsafe_allow_html=True)
+    with pt_col:
+        if st.button("▴" if st.session_state.profile_open else "▾",key="profile_toggle",type="secondary"):
+            st.session_state.profile_open = not st.session_state.profile_open
+            st.rerun()
+    st.markdown(f'<div class="hl-fold profile{" open" if st.session_state.profile_open else ""}"></div>',unsafe_allow_html=True)
+    if hasattr(st,"segmented_control"):
+        st.segmented_control(t["demo"],profile_order,key="profile_choice",
+            format_func=lambda x: PROFILE_LABELS[lang][x],on_change=apply_profile,
+            label_visibility="collapsed")
+    else:
+        st.radio(t["demo"],profile_order,key="profile_choice",
+            format_func=lambda x: PROFILE_LABELS[lang][x],on_change=apply_profile,
+            horizontal=True,label_visibility="collapsed")
     with st.container():
-        st.markdown('<div class="hl-bottom-marker"></div>',unsafe_allow_html=True)
-        st.markdown(f'<div class="status-label">{t["demo"]}</div>',unsafe_allow_html=True)
-        if hasattr(st,"segmented_control"):
-            st.segmented_control(t["demo"],profile_order,key="profile_choice",
-                format_func=lambda x: PROFILE_LABELS[lang][x],on_change=apply_profile,
-                label_visibility="collapsed")
-        else:
-            st.radio(t["demo"],profile_order,key="profile_choice",
-                format_func=lambda x: PROFILE_LABELS[lang][x],on_change=apply_profile,
-                horizontal=True,label_visibility="collapsed")
-    with st.container():
-        st.markdown('<div class="rs-marker"></div>'
-            f'<div class="rs"><div class="rs-ring" style="--p:{progress:g}%"><b>{entered}</b></div>'
-            f'<div class="rs-t"><b>{status_text}</b><span>{t["rs_ready"] if ready else t["rs_fill"]}</span></div></div>',
-            unsafe_allow_html=True)
-        analyze_clicked = st.button(t["analyze"],type="primary",disabled=(not ready),key="analyze_btn")
+        st.markdown('<div class="rs-marker"></div>',unsafe_allow_html=True)
+        sh_col,sb_col = st.columns([1,0.14],vertical_alignment="center")
+        with sh_col:
+            st.markdown(f'<div class="hl-status {"ready" if ready else ""} hl-acc-title">{status_text}</div>',unsafe_allow_html=True)
+        with sb_col:
+            if st.button("▴" if st.session_state.strip_open else "▾",key="strip_toggle",type="secondary"):
+                st.session_state.strip_open = not st.session_state.strip_open
+                st.rerun()
+        st.markdown(f'<div class="hl-fold strip{" open" if st.session_state.strip_open else ""}"></div>',unsafe_allow_html=True)
+        st.markdown(f'<div class="hl-progress {progress_class}"><span style="width:{progress}%"></span></div>',unsafe_allow_html=True)
+        analyze_clicked = st.button(t["analyze"],type="primary",use_container_width=True,disabled=(not ready),key="analyze_btn")
 
     if analyze_clicked:
         start_analysis(current_values())
