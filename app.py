@@ -613,6 +613,61 @@ html:has(.theme-dark) body .st-key-profile_choice,html:has(.theme-dark) body .st
 [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-fold.profile:not(.open)) .st-key-profile_choice{display:none!important}
 [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-fold.strip:not(.open)) .st-key-analyze_btn,
 [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-fold.strip:not(.open)) .hl-progress{display:none!important}
+
+html body .st-key-language_control [data-testid="stButtonGroup"] button,
+html body .st-key-theme_control [data-testid="stButtonGroup"] button{
+  flex:1 1 0!important;min-width:0!important;height:28px!important;min-height:28px!important;
+  padding:0 6px!important;font-size:13px!important;line-height:1!important;border:0!important;
+  border-radius:999px!important;
+  transition:background .18s ease,color .18s ease,opacity .18s ease!important;
+}
+html body .st-key-language_control [data-testid="stButtonGroup"]>div[role="radiogroup"],
+html body .st-key-theme_control [data-testid="stButtonGroup"]>div[role="radiogroup"]{
+  height:30px!important;padding:1px!important;gap:0!important;border-radius:999px!important;
+}
+html body .st-key-language_control,html body .st-key-theme_control{width:132px!important;min-width:132px!important;max-width:132px!important}
+html body .st-key-language_control [data-testid="stButtonGroup"],html body .st-key-theme_control [data-testid="stButtonGroup"]{width:132px!important}
+html body .st-key-language_control [data-testid="stButtonGroup"]>div[role="radiogroup"],
+html body .st-key-theme_control [data-testid="stButtonGroup"]>div[role="radiogroup"]{
+  background:rgba(0,0,0,.05)!important;border:0!important;
+}
+html body .st-key-language_control button[aria-checked="false"],
+html body .st-key-theme_control button[aria-checked="false"]{background:transparent!important}
+html:has(.theme-dark) body .st-key-language_control [data-testid="stButtonGroup"]>div[role="radiogroup"],
+html:has(.theme-dark) body .st-key-theme_control [data-testid="stButtonGroup"]>div[role="radiogroup"]{background:rgba(255,255,255,.08)!important}
+html:has(.theme-dark) body .st-key-language_control button[aria-checked="false"],
+html:has(.theme-dark) body .st-key-theme_control button[aria-checked="false"]{background:transparent!important;color:rgba(255,255,255,.72)!important}
+html:has(.theme-dark) body .st-key-language_control button[aria-checked="true"],
+html:has(.theme-dark) body .st-key-theme_control button[aria-checked="true"]{background:#fff!important;color:#0B1020!important}
+html:has(.theme-dark) body .st-key-language_control button[aria-checked="true"] *,
+html:has(.theme-dark) body .st-key-theme_control button[aria-checked="true"] *{color:#0B1020!important;-webkit-text-fill-color:#0B1020!important}
+html body .st-key-language_control button[aria-checked="true"],
+html body .st-key-theme_control button[aria-checked="true"]{background:#fff!important;color:#0B1020!important}
+html body .st-key-language_control button[aria-checked="true"] *,
+html body .st-key-theme_control button[aria-checked="true"] *{color:#0B1020!important;-webkit-text-fill-color:#0B1020!important}
+html:has(.theme-dark) body [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"].st-key-profile_choice){background:transparent!important;border-color:transparent!important}
+html:has(.theme-dark) body .st-key-profile_choice,html:has(.theme-dark) body .st-key-profile_choice>*{background:transparent!important}
+
+.hl-acc-title{display:flex;align-items:center;min-height:40px;font-size:14px;font-weight:600;color:var(--t2)}
+.hl-fold{display:none}
+.st-key-profile_toggle button,.st-key-strip_toggle button{width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--t3)!important;font-size:15px!important;line-height:1!important;border-radius:12px!important;transition:background .18s ease,color .18s ease!important}
+.st-key-profile_toggle button:hover,.st-key-strip_toggle button:hover{background:var(--fill)!important;color:var(--t1)!important}
+.st-key-profile_head{display:grid!important;grid-template-columns:minmax(0,1fr) 40px!important;align-items:center!important;column-gap:6px!important}
+.hl-bar-head{display:flex;align-items:center;gap:8px;min-height:40px;flex-wrap:wrap}
+.hl-ring{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.06);color:var(--t1);font-size:13px;font-weight:700;line-height:1}
+html:has(.theme-dark) .hl-ring{background:rgba(255,255,255,.12);color:#fff}
+.hl-hint{font-size:11px;color:var(--t3);line-height:1.2}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-bottom-marker),
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .rs-marker){background:transparent!important;border-top:0!important;padding:0!important}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-bar-card){background:var(--surface)!important;border:1px solid var(--sep)!important;border-radius:20px!important;padding:12px!important}
+html:has(.theme-dark) [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-bar-card){background:rgba(10,16,32,.96)!important;border-color:rgba(255,255,255,.12)!important}
+.st-key-bar_row{display:grid!important;grid-template-columns:minmax(0,1fr) 40px!important;grid-template-areas:"head chev" "act act"!important;align-items:center!important;column-gap:6px!important;row-gap:8px!important}
+.st-key-bar_row>*:has(.hl-bar-head){grid-area:head!important}
+.st-key-bar_row>.st-key-strip_toggle{grid-area:chev!important}
+.st-key-bar_row>.st-key-analyze_btn{grid-area:act!important}
+.st-key-bar_row .st-key-analyze_btn button{width:100%!important;height:44px!important;min-height:44px!important;border-radius:999px!important;font-size:14px!important}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-fold.profile:not(.open)) .st-key-profile_choice{display:none!important}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-fold.strip:not(.open)) .st-key-analyze_btn{display:none!important}
 </style>
 """
 
@@ -964,27 +1019,32 @@ if st.session_state.page == "input":
     status_text = (f"{entered} / 8 {t['ready']}" if ready else f"{entered} / 8 {t['entered']}") if rtl else (f"{entered} of 8 {t['ready']}" if ready else f"{entered} of 8 {t['entered']}")
     progress_class = "ready" if ready else ""
     progress = entered / 8 * 100
-    with st.container(key="profile_head"):
-        st.markdown(f'<div class="status-label hl-acc-title">{t["demo"]}</div>',unsafe_allow_html=True)
-        if st.button("▴" if st.session_state.profile_open else "▾",key="profile_toggle",type="secondary"):
-            st.session_state.profile_open = not st.session_state.profile_open
-            st.rerun()
-    st.markdown(f'<div class="hl-fold profile{" open" if st.session_state.profile_open else ""}"></div>',unsafe_allow_html=True)
-    if hasattr(st,"segmented_control"):
-        st.segmented_control(t["demo"],profile_order,key="profile_choice",
-            format_func=lambda x: PROFILE_LABELS[lang][x],on_change=apply_profile,
-            label_visibility="collapsed")
-    else:
-        st.radio(t["demo"],profile_order,key="profile_choice",
-            format_func=lambda x: PROFILE_LABELS[lang][x],on_change=apply_profile,
-            horizontal=True,label_visibility="collapsed")
-    st.markdown(f'<div class="hl-fold strip{" open" if st.session_state.strip_open else ""}"></div>',unsafe_allow_html=True)
-    with st.container(key="bar_row"):
-        st.markdown(f'<div class="hl-status {"ready" if ready else ""} hl-acc-title">{status_text}</div><div class="hl-progress {progress_class}"><span style="width:{progress}%"></span></div>',unsafe_allow_html=True)
-        analyze_clicked = st.button(t["analyze"],type="primary",use_container_width=False,disabled=(not ready),key="analyze_btn")
-        if st.button("▴" if st.session_state.strip_open else "▾",key="strip_toggle",type="secondary"):
-            st.session_state.strip_open = not st.session_state.strip_open
-            st.rerun()
+    with st.container():
+        st.markdown('<div class="hl-bottom-marker"></div>',unsafe_allow_html=True)
+        with st.container(key="profile_head"):
+            st.markdown(f'<div class="status-label hl-acc-title">{t["demo"]}</div>',unsafe_allow_html=True)
+            if st.button("▴" if st.session_state.profile_open else "▾",key="profile_toggle",type="secondary"):
+                st.session_state.profile_open = not st.session_state.profile_open
+                st.rerun()
+        st.markdown(f'<div class="hl-fold profile{" open" if st.session_state.profile_open else ""}"></div>',unsafe_allow_html=True)
+        if hasattr(st,"segmented_control"):
+            st.segmented_control(t["demo"],profile_order,key="profile_choice",
+                format_func=lambda x: PROFILE_LABELS[lang][x],on_change=apply_profile,
+                label_visibility="collapsed")
+        else:
+            st.radio(t["demo"],profile_order,key="profile_choice",
+                format_func=lambda x: PROFILE_LABELS[lang][x],on_change=apply_profile,
+                horizontal=True,label_visibility="collapsed")
+        st.markdown(f'<div class="hl-fold strip{" open" if st.session_state.strip_open else ""}"></div>',unsafe_allow_html=True)
+        with st.container():
+            st.markdown('<div class="hl-bar-card"></div>',unsafe_allow_html=True)
+            with st.container(key="bar_row"):
+                bar_hint = t.get("fill_rest") or ("Fill the rest to analyze" if lang == "en" else "\u0643\u0645\u0651\u0644 \u0627\u0644\u0628\u0627\u0642\u064a \u0644\u0644\u062a\u062d\u0644\u064a\u0644")
+                st.markdown(f'<div class="hl-bar-head"><span class="hl-ring">{entered}</span><span class="hl-status {"ready" if ready else ""}">{status_text}</span><span class="hl-hint">{bar_hint}</span></div>',unsafe_allow_html=True)
+                if st.button("\u25b4" if st.session_state.strip_open else "\u25be",key="strip_toggle",type="secondary"):
+                    st.session_state.strip_open = not st.session_state.strip_open
+                    st.rerun()
+                analyze_clicked = st.button(t["analyze"],type="primary",use_container_width=True,disabled=(not ready),key="analyze_btn")
 
     if analyze_clicked:
         start_analysis(current_values())
