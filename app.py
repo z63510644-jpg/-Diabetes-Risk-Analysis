@@ -611,16 +611,16 @@ html:has(.theme-dark) .hl-ring{background:rgba(255,255,255,.12);color:#fff}
 [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-bar-card){background:var(--surface)!important;border:1px solid var(--sep)!important;border-radius:20px!important;padding:12px!important}
 html:has(.theme-dark) [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-bar-card){background:rgba(10,16,32,.96)!important;border-color:rgba(255,255,255,.12)!important}
 [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-bar-card) .st-key-analyze_btn button{height:44px!important;min-height:44px!important;border-radius:999px!important;font-size:14px!important}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-bar-card) [data-testid="stBaseButton-primary"]{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important}
 [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-fold.profile:not(.open)) .st-key-profile_choice{display:none!important}
 html body .hl-field-label{white-space:normal!important;overflow:hidden!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow-wrap:break-word!important;line-height:1.25!important}
 .hl-result .hl-prob,.hl-result .hl-prob *{color:var(--c,currentColor)!important;-webkit-text-fill-color:var(--c,currentColor)!important}
 [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-bottom-marker){position:fixed!important;left:12px!important;right:12px!important;bottom:10px!important;top:auto!important;z-index:999!important;background:transparent!important;border-top:0!important;padding:0!important;margin:0!important}
-[data-testid="stMainBlockContainer"]{padding-bottom:190px!important}
+[data-testid="stMainBlockContainer"]{padding-bottom:210px!important}
 html body .hl-field-label{white-space:normal!important;overflow:hidden!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow-wrap:break-word!important;line-height:1.25!important}
 .hl-result .hl-prob,.hl-result .hl-prob *{color:var(--c,currentColor)!important;-webkit-text-fill-color:var(--c,currentColor)!important}
 html body [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-bottom-marker){background:#ffffff!important;border:1px solid #E6E6EE!important;border-radius:20px!important;padding:12px!important;z-index:100000!important;box-shadow:0 10px 30px rgba(0,0,0,.14)!important}
 html:has(.theme-dark) body [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-bottom-marker){background:#0B1226!important;border-color:rgba(255,255,255,.14)!important}
-.hl-bar-spacer{height:200px}
 </style>
 """
 
@@ -985,7 +985,6 @@ if st.session_state.page == "input":
         st.radio(t["demo"],profile_order,key="profile_choice",
             format_func=lambda x: PROFILE_LABELS[lang][x],on_change=apply_profile,
             horizontal=True,label_visibility="collapsed")
-    st.markdown('<div class="hl-bar-spacer"></div>',unsafe_allow_html=True)
     with st.container():
         st.markdown('<div class="hl-bottom-marker"></div>',unsafe_allow_html=True)
         st.markdown('<div class="hl-bar-card"></div>',unsafe_allow_html=True)
