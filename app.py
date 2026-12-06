@@ -460,19 +460,20 @@ rtl = lang == "ar"
 st.markdown(f'<div class="hl-rtl-marker {"rtl" if rtl else "ltr"}"></div>',unsafe_allow_html=True)
 
 is_results_step = st.session_state.page in ("loading","results","recommendations","error")
-st.markdown(f'<div class="hl-stepper-marker {"results" if is_results_step else "input"}"></div>',unsafe_allow_html=True)
-step_cols = st.columns(2)
-with step_cols[0]:
-    if st.button(t["step_one"], key="step_to_input", use_container_width=True,
-                 type="primary" if not is_results_step else "secondary"):
-        set_page("input")
-        st.rerun()
-with step_cols[1]:
-    if st.button(t["step_two"], key="step_to_results", use_container_width=True,
-                 type="primary" if is_results_step else "secondary",
-                 disabled=(st.session_state.assessment is None or st.session_state.page not in ("results","recommendations"))):
-        set_page("results")
-        st.rerun()
+with st.container():
+    st.markdown(f'<div class="hl-stepper-marker {"results" if is_results_step else "input"}"></div>',unsafe_allow_html=True)
+    step_cols = st.columns(2)
+    with step_cols[0]:
+        if st.button(t["step_one"], key="step_to_input", use_container_width=True,
+                     type="primary" if not is_results_step else "secondary"):
+            set_page("input")
+            st.rerun()
+    with step_cols[1]:
+        if st.button(t["step_two"], key="step_to_results", use_container_width=True,
+                     type="primary" if is_results_step else "secondary",
+                     disabled=(st.session_state.assessment is None or st.session_state.page not in ("results","recommendations"))):
+            set_page("results")
+            st.rerun()
 
 screen_name = st.session_state.page
 screen_changed = screen_name != st.session_state.get("entered_screen")
