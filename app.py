@@ -702,7 +702,7 @@ with top_right:
     else:
         st.radio(
             "Language / اللغة", ["en","ar"], key="language_control",
-            default=st.session_state.language,
+            index=0 if st.session_state.language == "en" else 1,
             format_func=lambda x: "EN" if x == "en" else "عربي",
             on_change=language_changed, horizontal=True, label_visibility="collapsed",
         )
@@ -828,52 +828,52 @@ if st.session_state.page == "input":
             if i == 5:
                 st.markdown(f'<div class="hl-sec"><span><i></i>{t["sec_body"]}</span><em>{t["sec_body_n"]}</em></div>', unsafe_allow_html=True)
             with st.container():
-                unit_display = "بالسنوات" if rtl and feature == "Age" else unit
-            missing = key in ("skin","insulin") and (
-                st.toggle(t["unknown"],key="skin_missing" if key=="skin" else "insulin_missing")
-                if hasattr(st,"toggle") else
-                st.checkbox(t["unknown"],key="skin_missing" if key=="skin" else "insulin_missing")
-            )
-            st.markdown(f'<div class="hl-field-label">{FIELD_LABEL[lang][feature]}</div>',unsafe_allow_html=True)
-            if missing:
-                st.markdown(f'<div class="hl-value" style="font-size:21px;color:var(--t3)">{t["not_available"]}</div>',unsafe_allow_html=True)
-            elif not st.session_state[f"touched_{key}"]:
-                value_col,unit_col=st.columns([3,1],vertical_alignment="center")
-                with value_col:
-                    st.markdown('<div class="hl-value" style="color:var(--ph)">–</div>',unsafe_allow_html=True)
-                with unit_col:
-                    st.markdown(f'<div class="hl-unit">{unit_display}</div>',unsafe_allow_html=True)
-            else:
-                value_col,unit_col=st.columns([3,1],vertical_alignment="center")
-                with value_col:
-                    st.number_input(
-                        FIELD_LABEL[lang][feature],step=step,key=f"num_{key}",on_change=number_changed,args=(key,),
-                        label_visibility="collapsed",
+                    unit_display = "بالسنوات" if rtl and feature == "Age" else unit
+                missing = key in ("skin","insulin") and (
+                    st.toggle(t["unknown"],key="skin_missing" if key=="skin" else "insulin_missing")
+                    if hasattr(st,"toggle") else
+                    st.checkbox(t["unknown"],key="skin_missing" if key=="skin" else "insulin_missing")
+                )
+                st.markdown(f'<div class="hl-field-label">{FIELD_LABEL[lang][feature]}</div>',unsafe_allow_html=True)
+                if missing:
+                    st.markdown(f'<div class="hl-value" style="font-size:21px;color:var(--t3)">{t["not_available"]}</div>',unsafe_allow_html=True)
+                elif not st.session_state[f"touched_{key}"]:
+                    value_col,unit_col=st.columns([3,1],vertical_alignment="center")
+                    with value_col:
+                        st.markdown('<div class="hl-value" style="color:var(--ph)">–</div>',unsafe_allow_html=True)
+                    with unit_col:
+                        st.markdown(f'<div class="hl-unit">{unit_display}</div>',unsafe_allow_html=True)
+                else:
+                    value_col,unit_col=st.columns([3,1],vertical_alignment="center")
+                    with value_col:
+                        st.number_input(
+                            FIELD_LABEL[lang][feature],step=step,key=f"num_{key}",on_change=number_changed,args=(key,),
+                            label_visibility="collapsed",
+                        )
+                    with unit_col:
+                        st.markdown(f'<div class="hl-unit">{unit}</div>',unsafe_allow_html=True)
+                    if st.session_state.profile_animation:
+                        st.markdown(f'<span class="hl-fill" style="--i:{i}"></span>',unsafe_allow_html=True)
+                st.slider(
+                    FIELD_LABEL[lang][feature],min_value=minimum,max_value=maximum,
+                    value=st.session_state[key],step=step,key=key,
+                    disabled=bool(missing),label_visibility="collapsed",
+                    on_change=mark_field_touched,args=(key,),
+                )
+                entered_now = bool(st.session_state[f"touched_{key}"]) or bool(missing)
+                if entered_now: entered += 1
+                value = st.session_state[f"num_{key}"]
+                if not missing and key in invalid_keys:
+                    shake_marker = "hl-shake-marker" if key == shake_key else ""
+                    st.markdown(
+                        f'<div class="hl-invalid-marker {shake_marker}"></div><div class="hl-invalid-message"><span class="hl-error-dot">!</span><span>{minimum:g}–{maximum:g}</span></div>',
+                        unsafe_allow_html=True,
                     )
-                with unit_col:
-                    st.markdown(f'<div class="hl-unit">{unit}</div>',unsafe_allow_html=True)
-                if st.session_state.profile_animation:
-                    st.markdown(f'<span class="hl-fill" style="--i:{i}"></span>',unsafe_allow_html=True)
-            st.slider(
-                FIELD_LABEL[lang][feature],min_value=minimum,max_value=maximum,
-                value=st.session_state[key],step=step,key=key,
-                disabled=bool(missing),label_visibility="collapsed",
-                on_change=mark_field_touched,args=(key,),
-            )
-            entered_now = bool(st.session_state[f"touched_{key}"]) or bool(missing)
-            if entered_now: entered += 1
-            value = st.session_state[f"num_{key}"]
-            if not missing and key in invalid_keys:
-                shake_marker = "hl-shake-marker" if key == shake_key else ""
-                st.markdown(
-                    f'<div class="hl-invalid-marker {shake_marker}"></div><div class="hl-invalid-message"><span class="hl-error-dot">!</span><span>{minimum:g}–{maximum:g}</span></div>',
-                    unsafe_allow_html=True,
-                )
-            else:
-                st.markdown(
-                    f'<div style="display:flex;justify-content:space-between;color:var(--t3);font-size:12px"><span>{minimum:g}</span><span>{maximum:g}</span></div>',
-                    unsafe_allow_html=True,
-                )
+                else:
+                    st.markdown(
+                        f'<div style="display:flex;justify-content:space-between;color:var(--t3);font-size:12px"><span>{minimum:g}</span><span>{maximum:g}</span></div>',
+                        unsafe_allow_html=True,
+                    )
     ready = entered == 8 and not invalid_keys
     status_text = (f"{entered} / 8 {t['ready']}" if ready else f"{entered} / 8 {t['entered']}") if rtl else (f"{entered} of 8 {t['ready']}" if ready else f"{entered} of 8 {t['entered']}")
     progress_class = "ready" if ready else ""
