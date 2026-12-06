@@ -612,7 +612,8 @@ html:has(.theme-dark) .hl-ring{background:rgba(255,255,255,.12);color:#fff}
 html:has(.theme-dark) [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-bar-card){background:rgba(10,16,32,.96)!important;border-color:rgba(255,255,255,.12)!important}
 [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-bar-card) .st-key-analyze_btn button{height:44px!important;min-height:44px!important;border-radius:999px!important;font-size:14px!important}
 [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-fold.profile:not(.open)) .st-key-profile_choice{display:none!important}
-.hl-result .hl-prob{color:var(--c,currentColor)!important}
+html body .hl-field-label{white-space:normal!important;overflow:hidden!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow-wrap:break-word!important;line-height:1.25!important}
+.hl-result .hl-prob,.hl-result .hl-prob *{color:var(--c,currentColor)!important;-webkit-text-fill-color:var(--c,currentColor)!important}
 </style>
 """
 
