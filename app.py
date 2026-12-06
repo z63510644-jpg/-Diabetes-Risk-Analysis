@@ -395,6 +395,13 @@ div.stButton>button,[data-testid="stBaseButton-primary"],[data-testid="stBaseBut
 .st-key-analyze_btn button:not(:disabled),.st-key-analyze_btn button:not(:disabled) p,.st-key-analyze_btn button:not(:disabled) div,.st-key-analyze_btn button:not(:disabled) span{color:#fff!important}
 .st-key-analyze_btn button:disabled,.st-key-analyze_btn button:disabled p{color:var(--btn-off-t)!important}
 .st-key-analyze_btn button p{font-weight:600!important}
+
+/* Arabic RTL fixes */
+[data-testid="stMainBlockContainer"] h1,[data-testid="stMainBlockContainer"] h2{text-align:start!important}
+[data-testid="stSlider"] input[type="range"]{inset-inline:0!important;width:100%!important;opacity:0!important}
+[data-testid="stVerticalBlock"]:has(> .element-container .hl-stepper-marker) [data-testid="stHorizontalBlock"]{width:100%!important;gap:0!important;padding:0!important;margin:0!important}
+[data-testid="stVerticalBlock"]:has(> .element-container .hl-stepper-marker) [data-testid="stColumn"]{flex:1 1 50%!important;width:50%!important;min-width:50%!important;max-width:50%!important}
+@media (max-width:760px){[data-testid="stMainBlockContainer"] h1{font-size:34px!important;line-height:42px!important}}
 </style>
 """
 
