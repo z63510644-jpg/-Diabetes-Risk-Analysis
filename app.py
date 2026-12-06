@@ -482,7 +482,7 @@ html:has(.theme-dark) .rs-ring b{background:#0C1326!important;color:#fff!importa
 .rs-t{display:flex;flex-direction:column;line-height:1.25;min-width:0;text-align:start}
 .rs-t b{font-size:13px;color:var(--t1)} .rs-t span{font-size:11px;color:var(--t3)}
 [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .rs-marker) [data-testid="stBaseButton-primary"]{background:var(--cta-bg)!important;height:42px!important;min-height:42px!important;border-radius:21px!important;padding:0 18px!important;font-size:14px!important;font-weight:600!important;box-shadow:0 8px 24px -6px rgba(40,90,230,.55)!important}
-[data-testid="stMainBlockContainer"]{padding-bottom:104px!important}
+/* Mobile bottom spacing is set by the responsive readiness-strip rules below. */
 
 /* the two header switches + profile picker */
 html:has(.theme-dark) .st-key-theme_control button,html:has(.theme-dark) .st-key-language_control button{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.14)!important;color:rgba(255,255,255,.72)!important}
@@ -528,6 +528,33 @@ html:has(.theme-dark) .hl-footer{background:transparent!important;color:rgba(255
  .hl-zone-labels{margin-top:10px!important}
  .hl-sentence{margin-top:16px!important}
 }
+
+
+@media (max-width:560px){
+ html body [data-testid="stHorizontalBlock"]:has(.hl-brand){display:grid!important;grid-template-columns:1fr auto!important;grid-template-rows:auto auto!important;align-items:center!important;row-gap:6px!important;column-gap:10px!important}
+ html body [data-testid="stHorizontalBlock"]:has(.hl-brand)>[data-testid="stColumn"]:has(.hl-brand){grid-column:1!important;grid-row:1/span 2!important;width:auto!important;min-width:0!important;align-self:center!important}
+ html body [data-testid="stHorizontalBlock"]:has(.hl-brand)>[data-testid="stColumn"]:nth-of-type(2){grid-column:2!important;grid-row:1!important;width:auto!important;min-width:0!important}
+ html body [data-testid="stHorizontalBlock"]:has(.hl-brand)>[data-testid="stColumn"]:nth-of-type(3){grid-column:2!important;grid-row:2!important;width:auto!important;min-width:0!important}
+ .hl-brand{white-space:nowrap!important;font-size:15px!important;line-height:1.25!important}
+ .st-key-language_control,.st-key-theme_control{width:132px!important}
+ .st-key-language_control [data-testid="stButtonGroup"],.st-key-theme_control [data-testid="stButtonGroup"]{width:100%!important}
+ html body [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .rs-marker){display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;padding:10px 12px!important;bottom:10px!important;background:var(--strip-bg)!important}
+ html body [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .rs-marker) [data-testid="stBaseButton-primary"]{width:100%!important}
+ .rs-t{flex-direction:row!important;align-items:baseline!important;gap:8px!important;flex-wrap:nowrap!important}
+ .rs-t b,.rs-t span{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ [data-testid="stMainBlockContainer"]{padding-bottom:170px!important}
+}
+.st-key-theme_control button[aria-checked="true"],.st-key-language_control button[aria-checked="true"]{background:#fff!important;color:#0B1020!important}
+.st-key-theme_control button[aria-checked="true"] *,.st-key-language_control button[aria-checked="true"] *{color:#0B1020!important;fill:#0B1020!important;-webkit-text-fill-color:#0B1020!important}
+html:has(.theme-dark) .st-key-profile_choice [data-testid="stButtonGroup"],html:has(.theme-dark) .st-key-profile_choice [data-testid="stVerticalBlock"]{background:transparent!important;border-color:rgba(255,255,255,.14)!important}
+html:has(.theme-dark) .st-key-profile_choice button{background:rgba(255,255,255,.07)!important;color:#EAF0FF!important;border:1px solid rgba(255,255,255,.14)!important}
+html:has(.theme-dark) .st-key-profile_choice button[aria-checked="true"]{background:rgba(91,140,255,.26)!important;color:#fff!important;border-color:rgba(120,160,255,.55)!important}
+html:has(.theme-dark) .status-label{color:rgba(255,255,255,.5)!important}
+@media (max-width:560px){
+ html body [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .rs-marker) .st-key-analyze_btn{width:100%!important}
+ html body [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .rs-marker) .st-key-analyze_btn button{width:100%!important;height:44px!important}
+}
+html:has(.theme-dark) body [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .rs-marker){background:rgba(10,16,32,.94)!important}
 
 </style>
 """
