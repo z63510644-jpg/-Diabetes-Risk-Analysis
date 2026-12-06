@@ -49,7 +49,7 @@ header{background:transparent!important}
 .hl-sub{font-size:19px;line-height:26px;color:var(--t2);margin:0 0 22px}
 .hl-card,[data-testid="stVerticalBlockBorderWrapper"]{background:var(--surface);border:2px solid transparent;border-radius:var(--r-card);box-shadow:var(--sh1)}
 [data-testid="stVerticalBlockBorderWrapper"]{padding:18px 20px;height:204px;min-height:204px}
-.hl-field-label{font-size:15px;font-weight:500;color:var(--t2);margin:0 0 8px}
+.hl-field-label{font-size:15px;font-weight:500;color:var(--t2);margin:0 0 8px;white-space:normal!important;overflow:hidden!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow-wrap:break-word!important;line-height:1.25!important}
 [data-testid="stVerticalBlockBorderWrapper"]:has(.hl-invalid-marker){border-color:var(--high-t);box-shadow:0 0 0 4px var(--err-glow)}
 [data-testid="stVerticalBlockBorderWrapper"]:has(.hl-invalid-marker) [data-testid="stNumberInput"] input{color:var(--high-t)!important}
 [data-testid="stVerticalBlockBorderWrapper"]:has(.hl-shake-marker){animation:hl-shake 500ms var(--out) both}
@@ -565,6 +565,54 @@ html:has(.theme-dark) body [data-testid="stVerticalBlock"]:has(> [data-testid="s
 [data-testid="stVerticalBlock"]>[data-testid="stElementContainer"]:has(.hl-fold.profile:not(.open))~.st-key-profile_choice{display:none!important}
 [data-testid="stVerticalBlock"]>[data-testid="stElementContainer"]:has(.hl-fold.strip:not(.open))~[data-testid="stElementContainer"]:has(.hl-progress),
 [data-testid="stVerticalBlock"]>[data-testid="stElementContainer"]:has(.hl-fold.strip:not(.open))~.st-key-analyze_btn{display:none!important}
+
+html body .st-key-language_control [data-testid="stButtonGroup"] button,
+html body .st-key-theme_control [data-testid="stButtonGroup"] button{
+  flex:1 1 0!important;min-width:0!important;height:28px!important;min-height:28px!important;
+  padding:0 6px!important;font-size:13px!important;line-height:1!important;border:0!important;
+  border-radius:999px!important;
+  transition:background .18s ease,color .18s ease,opacity .18s ease!important;
+}
+html body .st-key-language_control [data-testid="stButtonGroup"]>div[role="radiogroup"],
+html body .st-key-theme_control [data-testid="stButtonGroup"]>div[role="radiogroup"]{
+  height:30px!important;padding:1px!important;gap:0!important;border-radius:999px!important;
+}
+html body .st-key-language_control,html body .st-key-theme_control{width:132px!important;min-width:132px!important;max-width:132px!important}
+html body .st-key-language_control [data-testid="stButtonGroup"],html body .st-key-theme_control [data-testid="stButtonGroup"]{width:132px!important}
+html body .st-key-language_control [data-testid="stButtonGroup"]>div[role="radiogroup"],
+html body .st-key-theme_control [data-testid="stButtonGroup"]>div[role="radiogroup"]{
+  background:rgba(0,0,0,.05)!important;border:0!important;
+}
+html body .st-key-language_control button[aria-checked="false"],
+html body .st-key-theme_control button[aria-checked="false"]{background:transparent!important}
+html:has(.theme-dark) body .st-key-language_control [data-testid="stButtonGroup"]>div[role="radiogroup"],
+html:has(.theme-dark) body .st-key-theme_control [data-testid="stButtonGroup"]>div[role="radiogroup"]{background:rgba(255,255,255,.08)!important}
+html:has(.theme-dark) body .st-key-language_control button[aria-checked="false"],
+html:has(.theme-dark) body .st-key-theme_control button[aria-checked="false"]{background:transparent!important;color:rgba(255,255,255,.72)!important}
+html:has(.theme-dark) body .st-key-language_control button[aria-checked="true"],
+html:has(.theme-dark) body .st-key-theme_control button[aria-checked="true"]{background:#fff!important;color:#0B1020!important}
+html:has(.theme-dark) body .st-key-language_control button[aria-checked="true"] *,
+html:has(.theme-dark) body .st-key-theme_control button[aria-checked="true"] *{color:#0B1020!important;-webkit-text-fill-color:#0B1020!important}
+html body .st-key-language_control button[aria-checked="true"],
+html body .st-key-theme_control button[aria-checked="true"]{background:#fff!important;color:#0B1020!important}
+html body .st-key-language_control button[aria-checked="true"] *,
+html body .st-key-theme_control button[aria-checked="true"] *{color:#0B1020!important;-webkit-text-fill-color:#0B1020!important}
+html:has(.theme-dark) body [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"].st-key-profile_choice){background:transparent!important;border-color:transparent!important}
+html:has(.theme-dark) body .st-key-profile_choice,html:has(.theme-dark) body .st-key-profile_choice>*{background:transparent!important}
+
+.hl-acc-title{display:flex;align-items:center;min-height:40px;font-size:14px;font-weight:600;color:var(--t2)}
+.hl-fold{display:none}
+.st-key-profile_toggle button,.st-key-strip_toggle button{width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--t3)!important;font-size:15px!important;line-height:1!important;border-radius:12px!important;transition:background .18s ease,color .18s ease!important}
+.st-key-profile_toggle button:hover,.st-key-strip_toggle button:hover{background:var(--fill)!important;color:var(--t1)!important}
+.st-key-profile_head{display:grid!important;grid-template-columns:minmax(0,1fr) 40px!important;align-items:center!important;column-gap:6px!important}
+.st-key-bar_row{display:grid!important;grid-template-columns:minmax(0,1fr) auto 40px!important;align-items:center!important;column-gap:8px!important}
+.st-key-bar_row>*:has(.hl-progress){grid-column:1!important}
+.st-key-bar_row>.st-key-analyze_btn{grid-column:2!important}
+.st-key-bar_row>.st-key-strip_toggle{grid-column:3!important}
+.st-key-bar_row .st-key-analyze_btn button{width:auto!important;min-width:0!important;height:40px!important;min-height:40px!important;padding:0 16px!important;font-size:13px!important;white-space:nowrap!important;border-radius:999px!important}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-fold.profile:not(.open)) .st-key-profile_choice{display:none!important}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-fold.strip:not(.open)) .st-key-analyze_btn,
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-fold.strip:not(.open)) .hl-progress{display:none!important}
 </style>
 """
 
@@ -646,8 +694,8 @@ if "analysis_error" not in st.session_state: st.session_state.analysis_error = F
 if "profile_choice" not in st.session_state: st.session_state.profile_choice = "manual"
 if "countup_enabled" not in st.session_state: st.session_state.countup_enabled = False
 if "profile_animation" not in st.session_state: st.session_state.profile_animation = False
-if "profile_open" not in st.session_state: st.session_state.profile_open = True
-if "strip_open" not in st.session_state: st.session_state.strip_open = True
+if "profile_open" not in st.session_state: st.session_state.profile_open = False
+if "strip_open" not in st.session_state: st.session_state.strip_open = False
 if "loading_started" not in st.session_state: st.session_state.loading_started = 0.0
 if "recommendation_view" not in st.session_state: st.session_state.recommendation_view = False
 for feature, key, minimum, maximum, step, unit in FEATURES_UI:
@@ -916,10 +964,8 @@ if st.session_state.page == "input":
     status_text = (f"{entered} / 8 {t['ready']}" if ready else f"{entered} / 8 {t['entered']}") if rtl else (f"{entered} of 8 {t['ready']}" if ready else f"{entered} of 8 {t['entered']}")
     progress_class = "ready" if ready else ""
     progress = entered / 8 * 100
-    ph_col,pt_col = st.columns([1,0.14],vertical_alignment="center")
-    with ph_col:
+    with st.container(key="profile_head"):
         st.markdown(f'<div class="status-label hl-acc-title">{t["demo"]}</div>',unsafe_allow_html=True)
-    with pt_col:
         if st.button("▴" if st.session_state.profile_open else "▾",key="profile_toggle",type="secondary"):
             st.session_state.profile_open = not st.session_state.profile_open
             st.rerun()
@@ -932,18 +978,13 @@ if st.session_state.page == "input":
         st.radio(t["demo"],profile_order,key="profile_choice",
             format_func=lambda x: PROFILE_LABELS[lang][x],on_change=apply_profile,
             horizontal=True,label_visibility="collapsed")
-    with st.container():
-        st.markdown('<div class="rs-marker"></div>',unsafe_allow_html=True)
-        sh_col,sb_col = st.columns([1,0.14],vertical_alignment="center")
-        with sh_col:
-            st.markdown(f'<div class="hl-status {"ready" if ready else ""} hl-acc-title">{status_text}</div>',unsafe_allow_html=True)
-        with sb_col:
-            if st.button("▴" if st.session_state.strip_open else "▾",key="strip_toggle",type="secondary"):
-                st.session_state.strip_open = not st.session_state.strip_open
-                st.rerun()
-        st.markdown(f'<div class="hl-fold strip{" open" if st.session_state.strip_open else ""}"></div>',unsafe_allow_html=True)
-        st.markdown(f'<div class="hl-progress {progress_class}"><span style="width:{progress}%"></span></div>',unsafe_allow_html=True)
-        analyze_clicked = st.button(t["analyze"],type="primary",use_container_width=True,disabled=(not ready),key="analyze_btn")
+    st.markdown(f'<div class="hl-fold strip{" open" if st.session_state.strip_open else ""}"></div>',unsafe_allow_html=True)
+    with st.container(key="bar_row"):
+        st.markdown(f'<div class="hl-status {"ready" if ready else ""} hl-acc-title">{status_text}</div><div class="hl-progress {progress_class}"><span style="width:{progress}%"></span></div>',unsafe_allow_html=True)
+        analyze_clicked = st.button(t["analyze"],type="primary",use_container_width=False,disabled=(not ready),key="analyze_btn")
+        if st.button("▴" if st.session_state.strip_open else "▾",key="strip_toggle",type="secondary"):
+            st.session_state.strip_open = not st.session_state.strip_open
+            st.rerun()
 
     if analyze_clicked:
         start_analysis(current_values())
