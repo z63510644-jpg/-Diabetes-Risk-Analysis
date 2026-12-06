@@ -658,7 +658,7 @@ T = {
 "advice":"نصائح وتوصيات","model":"تفاصيل النموذج","selected":"النموذج المختار","metrics":"مقاييس الاختبار المنفصل","accuracy":"الدقة","precision":"الإحكام","recall":"الاستدعاء","f1":"درجة F1","auc":"المساحة تحت منحنى ROC",
 "disclaimer":"حدود مهمة للنموذج","disclaimer_text":"هذا نموذج تعليمي وليس جهازًا طبيًا أو تشخيصًا. تحتوي بيانات التدريب البالغ عددها 768 سجلًا على نساء من أصول بيما بعمر 21 عامًا فأكثر. النسبة مُعايرة لهذه البيانات المحدودة، ولا تمثل احتمالًا شخصيًا أو توقعًا مستقبليًا مثبتًا لباقي الفئات السكانية. ناقش أي مخاوف صحية مع مختص مؤهل. وتصنيفات منخفض/متوسط/مرتفع حدود عرض توضيحية وليست حدودًا طبية.",
 "data_note":"تحتوي البيانات الأصلية على قياس الجلوكوز بعد ساعتين من اختبار تحمّل الجلوكوز، وليس سكر الصيام. تُعامل القيم الصفرية للجلوكوز والضغط وسُمك الجلد والإنسولين وBMI كقيم مفقودة ويُعوّض عنها أثناء التدريب.",
-"footer":"لا يحفظ التطبيق البيانات الصحية التي تدخلها في قاعدة بيانات.","records":"سجلًا","train":"تدريب","heldout":"اختبار منفصل","comparison":"مقارنة النماذج","error":"تعذر تحميل النموذج. تأكد من وجود data/diabetes.csv وتثبيت المكتبات المطلوبة.","unknown_help":"اترك القياس غير متوفر؛ سيعوّض النموذج عنه بوسيط بيانات التدريب.","inputs":"المدخلات المستخدمة في هذا التقدير","not_available":"غير متوفر",
+"footer":"لا يحفظ التطبيق البيانات الصحية التي تدخلها في قاعدة بيانات.","error":"تعذر تحميل النموذج. تأكد من وجود data/diabetes.csv وتثبيت المكتبات المطلوبة.","unknown_help":"اترك القياس غير متوفر؛ سيعوّض النموذج عنه بوسيط بيانات التدريب.","inputs":"المدخلات المستخدمة في هذا التقدير","not_available":"غير متوفر",
 "loading":"جارٍ تحليل البيانات…","not_diagnosis":"هذا ليس تشخيصًا.","try_again":"إعادة المحاولة","edit_answers":"تعديل إجاباتي","error_title":"تعذّر إكمال التحليل","error_body":"لم يتم حفظ معلوماتك. يُرجى المحاولة مرة أخرى.","ready":"جاهزة","entered":"مدخلة","zone_caption":"نطاقات توضيحية وليست حدودًا طبية",
 "sec_measure":"القياسات","sec_measure_n":"5 حقول","sec_body":"الجسم والسجل","sec_body_n":"3 حقول","rs_ready":"جاهز للتحليل","rs_fill":"أكمل الباقي للتحليل","theme_light":"فاتح","theme_dark":"داكن","step_one":"1 · البيانات الصحية","step_two":"2 · النتيجة","next_steps":"نصائح وتوصيات","back_results":"نتيجتك"
 }
@@ -989,7 +989,7 @@ if st.session_state.page == "input":
     with st.container():
         st.markdown('<div class="hl-bottom-marker"></div>',unsafe_allow_html=True)
         st.markdown('<div class="hl-bar-card"></div>',unsafe_allow_html=True)
-        bar_hint = ("Ready to analyze" if lang == "en" else "\u062c\u0627\u0647\u0632 \u0644\u0644\u062a\u062d\u0644\u064a\u0644") if ready else (t.get("fill_rest") or ("Fill the rest to analyze" if lang == "en" else "\u0643\u0645\u0651\u0644 \u0627\u0644\u0628\u0627\u0642\u064a \u0644\u0644\u062a\u062d\u0644\u064a\u0644"))
+        bar_hint = ("Ready to analyze" if lang == "en" else "\u062c\u0627\u0647\u0632 \u0644\u0644\u062a\u062d\u0644\u064a\u0644") if ready else (("Fill the rest to analyze" if lang == "en" else "\u0643\u0645\u0651\u0644 \u0627\u0644\u0628\u0627\u0642\u064a \u0644\u0644\u062a\u062d\u0644\u064a\u0644"))
         st.markdown(f'<div class="hl-bar-head"><span class="hl-ring">{entered}</span><span class="hl-status {"ready" if ready else ""}">{status_text}</span><span class="hl-hint">{bar_hint}</span></div>',unsafe_allow_html=True)
         analyze_clicked = st.button(t["analyze"],type="primary",use_container_width=True,disabled=(not ready))
 

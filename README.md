@@ -36,7 +36,6 @@ Uses a stratified 80/20 split (seed 42), 5-fold CV on training only, and a separ
 ## Tests
 ~~~bash
 python -m unittest -v test_ml_model.py
-python -m unittest -v test_cases.py
 ~~~
 
 ## Data source
