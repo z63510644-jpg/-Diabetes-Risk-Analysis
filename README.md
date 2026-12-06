@@ -44,3 +44,4 @@ Pima Indians Diabetes dataset mirror, npradaschnor/Pima-Indians-Diabetes-Dataset
 
 ## Safety
 Academic demonstration only, not a medical device. Do not use it to diagnose, rule out diabetes, make treatment decisions, or delay medical care. A qualified healthcare professional can recommend confirmatory testing and interpret results in context.
+
