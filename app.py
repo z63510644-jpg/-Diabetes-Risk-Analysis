@@ -618,6 +618,9 @@ html body .hl-field-label{white-space:normal!important;overflow:hidden!important
 [data-testid="stMainBlockContainer"]{padding-bottom:190px!important}
 html body .hl-field-label{white-space:normal!important;overflow:hidden!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow-wrap:break-word!important;line-height:1.25!important}
 .hl-result .hl-prob,.hl-result .hl-prob *{color:var(--c,currentColor)!important;-webkit-text-fill-color:var(--c,currentColor)!important}
+html body [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-bottom-marker){background:#ffffff!important;border:1px solid #E6E6EE!important;border-radius:20px!important;padding:12px!important;z-index:100000!important;box-shadow:0 10px 30px rgba(0,0,0,.14)!important}
+html:has(.theme-dark) body [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-bottom-marker){background:#0B1226!important;border-color:rgba(255,255,255,.14)!important}
+.hl-bar-spacer{height:200px}
 </style>
 """
 
@@ -968,8 +971,6 @@ if st.session_state.page == "input":
     status_text = (f"{entered} / 8 {t['ready']}" if ready else f"{entered} / 8 {t['entered']}") if rtl else (f"{entered} of 8 {t['ready']}" if ready else f"{entered} of 8 {t['entered']}")
     progress_class = "ready" if ready else ""
     progress = entered / 8 * 100
-    with st.container():
-        st.markdown('<div class="hl-bottom-marker"></div>',unsafe_allow_html=True)
         with st.container(key="profile_head"):
             st.markdown(f'<div class="status-label hl-acc-title">{t["demo"]}</div>',unsafe_allow_html=True)
             if st.button("▴" if st.session_state.profile_open else "▾",key="profile_toggle",type="secondary"):
@@ -984,12 +985,13 @@ if st.session_state.page == "input":
             st.radio(t["demo"],profile_order,key="profile_choice",
                 format_func=lambda x: PROFILE_LABELS[lang][x],on_change=apply_profile,
                 horizontal=True,label_visibility="collapsed")
+        st.markdown('<div class="hl-bar-spacer"></div>',unsafe_allow_html=True)
         with st.container():
             st.markdown('<div class="hl-bottom-marker"></div>',unsafe_allow_html=True)
             st.markdown('<div class="hl-bar-card"></div>',unsafe_allow_html=True)
-            bar_hint = t.get("fill_rest") or ("Fill the rest to analyze" if lang == "en" else "\u0643\u0645\u0651\u0644 \u0627\u0644\u0628\u0627\u0642\u064a \u0644\u0644\u062a\u062d\u0644\u064a\u0644")
+            bar_hint = ("Ready to analyze" if lang == "en" else "\u062c\u0627\u0647\u0632 \u0644\u0644\u062a\u062d\u0644\u064a\u0644") if ready else (t.get("fill_rest") or ("Fill the rest to analyze" if lang == "en" else "\u0643\u0645\u0651\u0644 \u0627\u0644\u0628\u0627\u0642\u064a \u0644\u0644\u062a\u062d\u0644\u064a\u0644"))
             st.markdown(f'<div class="hl-bar-head"><span class="hl-ring">{entered}</span><span class="hl-status {"ready" if ready else ""}">{status_text}</span><span class="hl-hint">{bar_hint}</span></div>',unsafe_allow_html=True)
-            analyze_clicked = st.button(t["analyze"],type="primary",use_container_width=True,disabled=(not ready),key="analyze_btn")
+            analyze_clicked = st.button(t["analyze"],type="primary",use_container_width=True,disabled=(not ready))
 
     if analyze_clicked:
         start_analysis(current_values())
