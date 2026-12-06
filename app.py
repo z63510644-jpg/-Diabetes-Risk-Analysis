@@ -542,7 +542,7 @@ html:has(.theme-dark) .hl-footer{background:transparent!important;color:rgba(255
  html body [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .rs-marker) [data-testid="stBaseButton-primary"]{width:100%!important}
  .rs-t{flex-direction:row!important;align-items:baseline!important;gap:8px!important;flex-wrap:nowrap!important}
  .rs-t b,.rs-t span{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
- [data-testid="stMainBlockContainer"]{padding-bottom:170px!important}
+ [data-testid="stMainBlockContainer"]{padding-bottom:210px!important}
 }
 .st-key-theme_control button[aria-checked="true"],.st-key-language_control button[aria-checked="true"]{background:#fff!important;color:#0B1020!important}
 .st-key-theme_control button[aria-checked="true"] *,.st-key-language_control button[aria-checked="true"] *{color:#0B1020!important;fill:#0B1020!important;-webkit-text-fill-color:#0B1020!important}
