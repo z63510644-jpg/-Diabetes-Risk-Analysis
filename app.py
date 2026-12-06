@@ -542,7 +542,7 @@ html:has(.theme-dark) .hl-footer{background:transparent!important;color:rgba(255
  html body [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .rs-marker) [data-testid="stBaseButton-primary"]{width:100%!important}
  .rs-t{flex-direction:row!important;align-items:baseline!important;gap:8px!important;flex-wrap:nowrap!important}
  .rs-t b,.rs-t span{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
- [data-testid="stMainBlockContainer"]{padding-bottom:170px!important}
+ [data-testid="stMainBlockContainer"]{padding-bottom:210px!important}
 }
 .st-key-theme_control button[aria-checked="true"],.st-key-language_control button[aria-checked="true"]{background:#fff!important;color:#0B1020!important}
 .st-key-theme_control button[aria-checked="true"] *,.st-key-language_control button[aria-checked="true"] *{color:#0B1020!important;fill:#0B1020!important;-webkit-text-fill-color:#0B1020!important}
@@ -611,16 +611,16 @@ html:has(.theme-dark) .hl-ring{background:rgba(255,255,255,.12);color:#fff}
 [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-bar-card){background:var(--surface)!important;border:1px solid var(--sep)!important;border-radius:20px!important;padding:12px!important}
 html:has(.theme-dark) [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-bar-card){background:rgba(10,16,32,.96)!important;border-color:rgba(255,255,255,.12)!important}
 [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-bar-card) .st-key-analyze_btn button{height:44px!important;min-height:44px!important;border-radius:999px!important;font-size:14px!important}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-bar-card) [data-testid="stBaseButton-primary"]{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important}
 [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-fold.profile:not(.open)) .st-key-profile_choice{display:none!important}
 html body .hl-field-label{white-space:normal!important;overflow:hidden!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow-wrap:break-word!important;line-height:1.25!important}
 .hl-result .hl-prob,.hl-result .hl-prob *{color:var(--c,currentColor)!important;-webkit-text-fill-color:var(--c,currentColor)!important}
 [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-bottom-marker){position:fixed!important;left:12px!important;right:12px!important;bottom:10px!important;top:auto!important;z-index:999!important;background:transparent!important;border-top:0!important;padding:0!important;margin:0!important}
-[data-testid="stMainBlockContainer"]{padding-bottom:190px!important}
+[data-testid="stMainBlockContainer"]{padding-bottom:210px!important}
 html body .hl-field-label{white-space:normal!important;overflow:hidden!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow-wrap:break-word!important;line-height:1.25!important}
 .hl-result .hl-prob,.hl-result .hl-prob *{color:var(--c,currentColor)!important;-webkit-text-fill-color:var(--c,currentColor)!important}
 html body [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-bottom-marker){background:#ffffff!important;border:1px solid #E6E6EE!important;border-radius:20px!important;padding:12px!important;z-index:100000!important;box-shadow:0 10px 30px rgba(0,0,0,.14)!important}
 html:has(.theme-dark) body [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-bottom-marker){background:#0B1226!important;border-color:rgba(255,255,255,.14)!important}
-.hl-bar-spacer{height:200px}
 </style>
 """
 
@@ -658,7 +658,7 @@ T = {
 "advice":"نصائح وتوصيات","model":"تفاصيل النموذج","selected":"النموذج المختار","metrics":"مقاييس الاختبار المنفصل","accuracy":"الدقة","precision":"الإحكام","recall":"الاستدعاء","f1":"درجة F1","auc":"المساحة تحت منحنى ROC",
 "disclaimer":"حدود مهمة للنموذج","disclaimer_text":"هذا نموذج تعليمي وليس جهازًا طبيًا أو تشخيصًا. تحتوي بيانات التدريب البالغ عددها 768 سجلًا على نساء من أصول بيما بعمر 21 عامًا فأكثر. النسبة مُعايرة لهذه البيانات المحدودة، ولا تمثل احتمالًا شخصيًا أو توقعًا مستقبليًا مثبتًا لباقي الفئات السكانية. ناقش أي مخاوف صحية مع مختص مؤهل. وتصنيفات منخفض/متوسط/مرتفع حدود عرض توضيحية وليست حدودًا طبية.",
 "data_note":"تحتوي البيانات الأصلية على قياس الجلوكوز بعد ساعتين من اختبار تحمّل الجلوكوز، وليس سكر الصيام. تُعامل القيم الصفرية للجلوكوز والضغط وسُمك الجلد والإنسولين وBMI كقيم مفقودة ويُعوّض عنها أثناء التدريب.",
-"footer":"لا يحفظ التطبيق البيانات الصحية التي تدخلها في قاعدة بيانات.","records":"سجلًا","train":"تدريب","heldout":"اختبار منفصل","comparison":"مقارنة النماذج","error":"تعذر تحميل النموذج. تأكد من وجود data/diabetes.csv وتثبيت المكتبات المطلوبة.","unknown_help":"اترك القياس غير متوفر؛ سيعوّض النموذج عنه بوسيط بيانات التدريب.","inputs":"المدخلات المستخدمة في هذا التقدير","not_available":"غير متوفر",
+"footer":"لا يحفظ التطبيق البيانات الصحية التي تدخلها في قاعدة بيانات.","error":"تعذر تحميل النموذج. تأكد من وجود data/diabetes.csv وتثبيت المكتبات المطلوبة.","unknown_help":"اترك القياس غير متوفر؛ سيعوّض النموذج عنه بوسيط بيانات التدريب.","inputs":"المدخلات المستخدمة في هذا التقدير","not_available":"غير متوفر",
 "loading":"جارٍ تحليل البيانات…","not_diagnosis":"هذا ليس تشخيصًا.","try_again":"إعادة المحاولة","edit_answers":"تعديل إجاباتي","error_title":"تعذّر إكمال التحليل","error_body":"لم يتم حفظ معلوماتك. يُرجى المحاولة مرة أخرى.","ready":"جاهزة","entered":"مدخلة","zone_caption":"نطاقات توضيحية وليست حدودًا طبية",
 "sec_measure":"القياسات","sec_measure_n":"5 حقول","sec_body":"الجسم والسجل","sec_body_n":"3 حقول","rs_ready":"جاهز للتحليل","rs_fill":"أكمل الباقي للتحليل","theme_light":"فاتح","theme_dark":"داكن","step_one":"1 · البيانات الصحية","step_two":"2 · النتيجة","next_steps":"نصائح وتوصيات","back_results":"نتيجتك"
 }
@@ -985,11 +985,10 @@ if st.session_state.page == "input":
         st.radio(t["demo"],profile_order,key="profile_choice",
             format_func=lambda x: PROFILE_LABELS[lang][x],on_change=apply_profile,
             horizontal=True,label_visibility="collapsed")
-    st.markdown('<div class="hl-bar-spacer"></div>',unsafe_allow_html=True)
     with st.container():
         st.markdown('<div class="hl-bottom-marker"></div>',unsafe_allow_html=True)
         st.markdown('<div class="hl-bar-card"></div>',unsafe_allow_html=True)
-        bar_hint = ("Ready to analyze" if lang == "en" else "\u062c\u0627\u0647\u0632 \u0644\u0644\u062a\u062d\u0644\u064a\u0644") if ready else (t.get("fill_rest") or ("Fill the rest to analyze" if lang == "en" else "\u0643\u0645\u0651\u0644 \u0627\u0644\u0628\u0627\u0642\u064a \u0644\u0644\u062a\u062d\u0644\u064a\u0644"))
+        bar_hint = ("Ready to analyze" if lang == "en" else "\u062c\u0627\u0647\u0632 \u0644\u0644\u062a\u062d\u0644\u064a\u0644") if ready else (("Fill the rest to analyze" if lang == "en" else "\u0643\u0645\u0651\u0644 \u0627\u0644\u0628\u0627\u0642\u064a \u0644\u0644\u062a\u062d\u0644\u064a\u0644"))
         st.markdown(f'<div class="hl-bar-head"><span class="hl-ring">{entered}</span><span class="hl-status {"ready" if ready else ""}">{status_text}</span><span class="hl-hint">{bar_hint}</span></div>',unsafe_allow_html=True)
         analyze_clicked = st.button(t["analyze"],type="primary",use_container_width=True,disabled=(not ready))
 
