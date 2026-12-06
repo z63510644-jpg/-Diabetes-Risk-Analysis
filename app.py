@@ -296,10 +296,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-if hasattr(st, "html"):
-    st.html(CSS)
-else:
-    st.markdown(CSS, unsafe_allow_html=True)
+st.markdown(CSS, unsafe_allow_html=True)
 
 T = {
 "en": {
