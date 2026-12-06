@@ -405,6 +405,130 @@ div.stButton>button,[data-testid="stBaseButton-primary"],[data-testid="stBaseBut
 
 /* Keep Streamlit header from intercepting mobile language-switch taps */
 header,[data-testid="stHeader"],[data-testid="stAppHeader"]{pointer-events:none!important}
+
+/* THEME LAYER - written once, switched by one class.
+   Light = the app exactly as it is now (no light overrides below).
+   Dark  = the glass variant, on .theme-dark. */
+
+:root{
+  --strip-bg:rgba(255,255,255,.96);
+  --sheet-bg:var(--surface);
+  --sheet-bd:var(--sep);
+  --row-bd:var(--sep);
+  --cta-bg:linear-gradient(180deg,#3D7BF5,#2F63DA);
+  --thumb-bg:#fff; --thumb-bd:#fff; --thumb-halo:rgba(0,0,0,0);
+  --card-bg:var(--surface); --chip-bg:#F1F3F7;
+}
+
+html:has(.theme-dark){
+  --surface:rgba(255,255,255,.055); --sep:rgba(255,255,255,.10);
+  --t1:#F3F6FF; --t2:rgba(255,255,255,.74); --t3:rgba(255,255,255,.48);
+  --ph:rgba(255,255,255,.30); --fill:rgba(255,255,255,.13); --acc:#5B8CFF;
+  --strip-bg:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.07));
+  --sheet-bg:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035));
+  --sheet-bd:rgba(255,255,255,.11); --row-bd:rgba(255,255,255,.10);
+  --cta-bg:linear-gradient(180deg,#6E9BFF,#3F6DF6);
+  --thumb-bg:#fff; --thumb-bd:#5B8CFF; --thumb-halo:rgba(91,140,255,.22);
+  --card-bg:rgba(255,255,255,.055); --chip-bg:rgba(255,255,255,.07);
+}
+html:has(.theme-dark) [data-testid="stAppViewContainer"]{background:radial-gradient(130% 90% at 18% -10%,#1E3163 0%,#101A38 38%,#070B16 72%,#04060C 100%)!important}
+html:has(.theme-dark) [data-testid="stApp"],html:has(.theme-dark) [data-testid="stMain"],html:has(.theme-dark) section.main,html:has(.theme-dark) body{background:transparent!important;color:var(--t1)!important}
+
+/* header + stepper */
+.hl-brand{color:var(--t1)} .hl-brand .hl-dot{background:var(--acc)}
+[data-testid="stVerticalBlock"]:has(> .element-container .hl-stepper-marker) [data-testid="stBaseButton-secondary"]{background:transparent!important;border-color:var(--sep)!important;color:var(--t2)!important}
+[data-testid="stVerticalBlock"]:has(> .element-container .hl-stepper-marker)::before{background:var(--strip-bg)!important;border-color:var(--sheet-bd)!important}
+
+/* input sheet */
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-sheet-marker){background:var(--sheet-bg)!important;border:1px solid var(--sheet-bd)!important;border-radius:22px!important;padding:4px 18px 10px!important;box-shadow:0 1px 2px rgba(0,0,0,.04)!important;gap:0!important}
+html:has(.theme-dark) [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-sheet-marker){backdrop-filter:blur(28px) saturate(140%)!important;box-shadow:0 30px 70px -20px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.10)!important}
+.hl-sec{display:flex;align-items:baseline;justify-content:space-between;padding:16px 0 9px;border-bottom:1px solid var(--row-bd)}
+.hl-sec:first-of-type{padding-top:8px}
+.hl-sec span{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--t2)}
+.hl-sec span i{width:7px;height:7px;border-radius:50%;background:var(--acc)}
+.hl-sec em{font-style:normal;font-size:12px;color:var(--ph);font-weight:500;unicode-bidi:isolate}
+
+/* one row per field */
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-field-label){display:grid!important;grid-template-columns:minmax(0,1fr) 154px!important;column-gap:12px!important;row-gap:2px!important;align-items:center!important;padding:13px 0 10px!important;border:0!important;border-bottom:1px solid var(--row-bd)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-field-label)>div{min-width:0!important;width:auto!important;max-width:100%!important}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-field-label)>div:has(.hl-field-label){grid-column:1!important;grid-row:2!important;justify-self:start!important;width:100%!important}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-field-label)>div:has(.hl-unit){grid-column:2!important;grid-row:2!important;justify-self:end!important;width:100%!important}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-field-label)>div:has(.hl-unit) [data-testid="stHorizontalBlock"]{width:100%!important;gap:6px!important;justify-content:flex-end!important}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-field-label)>div:has(.hl-value):not(:has([data-testid="stColumn"])){grid-column:2!important;grid-row:2!important;justify-self:end!important;width:100%!important}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-field-label)>div:has([data-testid="stSlider"]){grid-column:1/3!important;grid-row:3!important;width:100%!important;margin-top:2px!important}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-field-label)>div:has([data-testid="stCheckbox"]),[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-field-label)>div:has([data-testid="stToggle"]){grid-column:1/3!important;grid-row:1!important;width:100%!important}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .hl-field-label)>div:not(:has(.hl-field-label)):not(:has(.hl-unit)):not(:has([data-testid="stSlider"])):not(:has([data-testid="stCheckbox"])):not(:has([data-testid="stToggle"])){grid-column:1/3!important;grid-row:4!important;width:100%!important}
+.hl-field-label{font-size:15px!important;font-weight:500!important;color:var(--t1)!important;letter-spacing:0!important;text-transform:none!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important;max-width:100%!important;text-align:start!important}
+[data-testid="stNumberInput"]{width:100%!important;height:34px!important}
+[data-testid="stNumberInput"] [data-testid="stNumberInputContainer"]{height:34px!important;min-height:34px!important;justify-content:flex-end!important;background:transparent!important;border:0!important}
+[data-testid="stNumberInput"] input[type="number"]{font-size:26px!important;font-weight:700!important;letter-spacing:-.02em!important;text-align:end!important;color:var(--t1)!important;background:transparent!important;border:0!important;padding:0!important}
+[data-testid="stNumberInput"] button{display:none!important}
+.hl-value{font-size:26px!important;font-weight:700!important;height:34px!important;line-height:34px!important;text-align:end!important;white-space:nowrap!important;color:var(--t1)}
+.hl-unit{font-size:11px!important;color:var(--t3)!important;font-weight:500!important;white-space:nowrap!important;text-align:start!important;unicode-bidi:isolate}
+[data-testid="stSlider"]{min-height:24px!important;width:100%!important}
+[data-testid="stSlider"] [data-baseweb="slider"]>div>div{height:4px!important;background:var(--fill)!important}
+[data-testid="stSlider"] [data-baseweb="slider"] div[role="slider"]{width:16px!important;height:16px!important;border-width:2px!important;background:var(--thumb-bg)!important;border-color:var(--thumb-bd)!important;box-shadow:0 0 0 4px var(--thumb-halo)!important}
+[data-testid="stSliderThumbValue"],[data-testid="stSliderTickBar"]{display:none!important}
+
+/* sticky readiness strip */
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .rs-marker){position:fixed!important;left:50%!important;bottom:12px!important;transform:translateX(-50%)!important;width:min(900px,calc(100vw - 32px))!important;z-index:60!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:12px!important;align-items:center!important;padding:12px 14px!important;margin:0!important;background:var(--strip-bg)!important;backdrop-filter:blur(20px)!important;border:1px solid var(--sheet-bd)!important;border-radius:22px!important;box-shadow:0 10px 30px rgba(0,0,0,.10)!important}
+html:has(.theme-dark) [data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .rs-marker){border-color:rgba(255,255,255,.16)!important;box-shadow:0 20px 50px -12px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.18)!important}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .rs-marker)>[data-testid="stElementContainer"]:last-child{justify-self:end!important}
+.rs{display:flex;align-items:center;gap:12px;min-width:0}
+.rs-ring{width:42px;height:42px;border-radius:50%;background:conic-gradient(var(--acc) var(--p,100%),var(--fill) 0);display:grid;place-items:center;flex:0 0 42px}
+html:has(.theme-dark) .rs-ring{background:conic-gradient(#7FA3FF var(--p,100%),rgba(255,255,255,.13) 0)!important;box-shadow:0 0 22px rgba(110,150,255,.45)}
+.rs-ring b{width:34px;height:34px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-size:12px;color:var(--t1)}
+html:has(.theme-dark) .rs-ring b{background:#0C1326!important;color:#fff!important}
+.rs-t{display:flex;flex-direction:column;line-height:1.25;min-width:0;text-align:start}
+.rs-t b{font-size:13px;color:var(--t1)} .rs-t span{font-size:11px;color:var(--t3)}
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .rs-marker) [data-testid="stBaseButton-primary"]{background:var(--cta-bg)!important;height:42px!important;min-height:42px!important;border-radius:21px!important;padding:0 18px!important;font-size:14px!important;font-weight:600!important;box-shadow:0 8px 24px -6px rgba(40,90,230,.55)!important}
+[data-testid="stMainBlockContainer"]{padding-bottom:104px!important}
+
+/* the two header switches + profile picker */
+html:has(.theme-dark) .st-key-theme_control button,html:has(.theme-dark) .st-key-language_control button{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.14)!important;color:rgba(255,255,255,.72)!important}
+html:has(.theme-dark) .st-key-theme_control button[aria-checked="true"],html:has(.theme-dark) .st-key-language_control button[aria-checked="true"]{background:#fff!important;color:#0B1020!important;border-color:#fff!important}
+html:has(.theme-dark) [data-testid="stBaseButton-secondary"]{background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.14)!important;color:#EAF0FF!important}
+html:has(.theme-dark) [data-testid="stBaseButton-secondary"]:hover{background:rgba(255,255,255,.12)!important}
+html:has(.theme-dark) [data-testid="stBaseButton-primary"]:disabled{background:rgba(255,255,255,.10)!important;color:rgba(255,255,255,.38)!important;box-shadow:none!important}
+.status-label{color:var(--t3)}
+
+/* results page */
+.hl-eyebrow{color:var(--t3)}
+.hl-prob,.hl-count,.hl-final{color:var(--t1)}
+.hl-sentence,.hl-caption{color:var(--t2)}
+.hl-track{background:var(--fill)}
+.hl-knob{background:var(--thumb-bg);border-color:var(--thumb-bd);box-shadow:0 0 0 4px var(--thumb-halo)}
+.hl-rec-title{color:var(--t1)} .hl-rec-body{color:var(--t2)}
+.hl-chip{background:var(--chip-bg);color:var(--t2)}
+.hl-disclaimer,.hl-footer{color:var(--t3)}
+html:has(.theme-dark) .hl-pill{background:rgba(91,140,255,.18)!important;color:#C6D8FF!important;border-color:rgba(120,160,255,.38)!important}
+html:has(.theme-dark) .hl-result{background:var(--card-bg)!important;border-color:var(--sheet-bd)!important}
+html:has(.theme-dark) [data-testid="stExpander"]{background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.12)!important}
+html:has(.theme-dark) [data-testid="stExpander"] summary,html:has(.theme-dark) [data-testid="stExpander"] p,html:has(.theme-dark) [data-testid="stExpander"] span{color:rgba(255,255,255,.80)!important}
+html:has(.theme-dark) [data-testid="stExpander"] svg{fill:rgba(255,255,255,.7)!important}
+html:has(.theme-dark) [data-testid="stMainBlockContainer"] h1,html:has(.theme-dark) [data-testid="stMainBlockContainer"] h2,html:has(.theme-dark) [data-testid="stMainBlockContainer"] h3,html:has(.theme-dark) [data-testid="stMainBlockContainer"] h4{color:#F3F6FF!important}
+html:has(.theme-dark) [data-testid="stMarkdownContainer"] p,html:has(.theme-dark) [data-testid="stMarkdownContainer"] li,html:has(.theme-dark) [data-testid="stMarkdownContainer"] strong{color:rgba(255,255,255,.80)!important}
+html:has(.theme-dark) [data-testid="stCaptionContainer"],html:has(.theme-dark) [data-testid="stCaptionContainer"] p{color:rgba(255,255,255,.40)!important}
+html:has(.theme-dark) [data-testid="stDataFrame"],html:has(.theme-dark) [data-testid="stTable"]{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.10)!important;border-radius:14px!important}
+html:has(.theme-dark) [data-testid="stAlert"]{background:rgba(255,120,120,.12)!important;border:1px solid rgba(255,120,120,.32)!important;color:#FFDCDC!important}
+html:has(.theme-dark) [data-testid="stAlert"] p{color:#FFDCDC!important}
+html:has(.theme-dark) .hl-invalid-message{color:#FF9A9A!important}
+html:has(.theme-dark) [data-testid="stSpinner"] *{color:rgba(255,255,255,.7)!important}
+html:has(.theme-dark) hr{border-color:rgba(255,255,255,.10)!important}
+html:has(.theme-dark) [data-testid="stVerticalBlockBorderWrapper"]{background:var(--card-bg)!important;border-color:var(--sheet-bd)!important}
+html:has(.theme-dark) .hl-disclaimer{background:rgba(255,120,120,.10)!important;color:#FFDCDC!important;border:1px solid rgba(255,120,120,.26)!important;border-radius:16px!important}
+html:has(.theme-dark) .hl-footer{background:transparent!important;color:rgba(255,255,255,.40)!important}
+
+
+@media (min-width:1000px){
+ .hl-result{height:auto!important;min-height:0!important;overflow:visible!important;padding-bottom:24px!important}
+ .hl-prob{font-size:clamp(64px,7.4vw,104px)!important;line-height:1.02!important;white-space:nowrap!important;height:auto!important;overflow:visible!important}
+ .hl-count{font-size:inherit!important;line-height:inherit!important;white-space:nowrap!important}
+ .hl-meter{position:static!important;margin-top:18px!important;height:auto!important}
+ .hl-zone-labels{margin-top:10px!important}
+ .hl-sentence{margin-top:16px!important}
+}
+
 </style>
 """
 
@@ -429,7 +553,8 @@ T = {
 "disclaimer":"Important limitation","disclaimer_text":"This is an educational model, not a medical device or diagnosis. Its 768 training records are from women aged 21+ of Pima heritage. The percentage is calibrated to this limited dataset and is not a validated personal or future-onset probability for other populations. Confirm health concerns with a qualified healthcare professional. Low / Moderate / High bands are display-only cutoffs, not clinical thresholds.",
 "data_note":"The source dataset records 2-hour glucose tolerance measurements, not fasting glucose. Zero values for glucose, blood pressure, skinfold, insulin, and BMI are treated as missing and imputed during training.",
 "footer":"No entered health information is saved to a database by this app.","error":"The model could not be loaded. Check that data/diabetes.csv is included and dependencies are installed.","unknown_help":"Leave this measurement unavailable; the model will impute a training-set median.","inputs":"Inputs used for this estimate","not_available":"Not available",
-"loading":"Analyzing your information…","not_diagnosis":"Not a diagnosis.","try_again":"Try again","edit_answers":"Edit my answers","error_title":"We couldn't complete the analysis","error_body":"Your information was not saved. Please try again.","ready":"ready","entered":"entered","zone_caption":"Illustrative bands, not clinical cut-offs","step_one":"1 · Health information","step_two":"2 · Your results","next_steps":"What to do next","back_results":"Back to results"
+"loading":"Analyzing your information…","not_diagnosis":"Not a diagnosis.","try_again":"Try again","edit_answers":"Edit my answers","error_title":"We couldn't complete the analysis","error_body":"Your information was not saved. Please try again.","ready":"ready","entered":"entered","zone_caption":"Illustrative bands, not clinical cut-offs",
+"sec_measure":"Measurements","sec_measure_n":"5 fields","sec_body":"Body & history","sec_body_n":"3 fields","rs_ready":"Ready to analyze","rs_fill":"Fill the rest to analyze","theme_light":"Light","theme_dark":"Dark","step_one":"1 · Health information","step_two":"2 · Your results","next_steps":"What to do next","back_results":"Back to results"
 },
 "ar": {
 "eyebrow":"أداة تعليمية للتوعية الصحية","title":"تحليل مخاطر السكري","subtitle":"نموذج تعليمي للتعلم الآلي يحوّل المؤشرات الصحية إلى تقدير مفهوم.",
@@ -442,7 +567,8 @@ T = {
 "disclaimer":"حدود مهمة للنموذج","disclaimer_text":"هذا نموذج تعليمي وليس جهازًا طبيًا أو تشخيصًا. تحتوي بيانات التدريب البالغ عددها 768 سجلًا على نساء من أصول بيما بعمر 21 عامًا فأكثر. النسبة مُعايرة لهذه البيانات المحدودة، ولا تمثل احتمالًا شخصيًا أو توقعًا مستقبليًا مثبتًا لباقي الفئات السكانية. ناقش أي مخاوف صحية مع مختص مؤهل. وتصنيفات منخفض/متوسط/مرتفع حدود عرض توضيحية وليست حدودًا طبية.",
 "data_note":"تحتوي البيانات الأصلية على قياس الجلوكوز بعد ساعتين من اختبار تحمّل الجلوكوز، وليس سكر الصيام. تُعامل القيم الصفرية للجلوكوز والضغط وسُمك الجلد والإنسولين وBMI كقيم مفقودة ويُعوّض عنها أثناء التدريب.",
 "footer":"لا يحفظ التطبيق البيانات الصحية التي تدخلها في قاعدة بيانات.","records":"سجلًا","train":"تدريب","heldout":"اختبار منفصل","comparison":"مقارنة النماذج","error":"تعذر تحميل النموذج. تأكد من وجود data/diabetes.csv وتثبيت المكتبات المطلوبة.","unknown_help":"اترك القياس غير متوفر؛ سيعوّض النموذج عنه بوسيط بيانات التدريب.","inputs":"المدخلات المستخدمة في هذا التقدير","not_available":"غير متوفر",
-"loading":"جارٍ تحليل البيانات…","not_diagnosis":"هذا ليس تشخيصًا.","try_again":"إعادة المحاولة","edit_answers":"تعديل إجاباتي","error_title":"تعذّر إكمال التحليل","error_body":"لم يتم حفظ معلوماتك. يُرجى المحاولة مرة أخرى.","ready":"جاهزة","entered":"مدخلة","zone_caption":"نطاقات توضيحية وليست حدودًا طبية","step_one":"1 · البيانات الصحية","step_two":"2 · النتيجة","next_steps":"نصائح وتوصيات","back_results":"نتيجتك"
+"loading":"جارٍ تحليل البيانات…","not_diagnosis":"هذا ليس تشخيصًا.","try_again":"إعادة المحاولة","edit_answers":"تعديل إجاباتي","error_title":"تعذّر إكمال التحليل","error_body":"لم يتم حفظ معلوماتك. يُرجى المحاولة مرة أخرى.","ready":"جاهزة","entered":"مدخلة","zone_caption":"نطاقات توضيحية وليست حدودًا طبية",
+"sec_measure":"القياسات","sec_measure_n":"5 حقول","sec_body":"الجسم والسجل","sec_body_n":"3 حقول","rs_ready":"جاهز للتحليل","rs_fill":"أكمل الباقي للتحليل","theme_light":"فاتح","theme_dark":"داكن","step_one":"1 · البيانات الصحية","step_two":"2 · النتيجة","next_steps":"نصائح وتوصيات","back_results":"نتيجتك"
 }
 }
 
@@ -523,6 +649,9 @@ def apply_profile():
 def language_changed():
     st.session_state.language = st.session_state.language_control or st.session_state.language
 
+def theme_changed():
+    st.session_state.theme = st.session_state.theme_control
+
 def set_page(page):
     st.session_state.page = page
     st.session_state.recommendation_view = page == "recommendations"
@@ -557,10 +686,12 @@ def start_analysis(values):
 lang = st.session_state.language
 t = T[lang]
 rtl = lang == "ar"
-top_left, top_right = st.columns([4,1], vertical_alignment="center")
+top_left, top_right, theme_col = st.columns([3.2,1,1], vertical_alignment="center")
 with top_left:
     st.markdown(f'<div class="hl-brand"><i class="hl-dot"></i>{t["title"]}</div>', unsafe_allow_html=True)
 with top_right:
+    if st.session_state.get("language_control") is None:
+        st.session_state.language_control = st.session_state.language
     if hasattr(st, "segmented_control"):
         st.segmented_control(
             "Language / اللغة", ["en","ar"], key="language_control",
@@ -571,14 +702,26 @@ with top_right:
     else:
         st.radio(
             "Language / اللغة", ["en","ar"], key="language_control",
-            index=0 if st.session_state.language == "en" else 1,
+            default=st.session_state.language,
             format_func=lambda x: "EN" if x == "en" else "عربي",
             on_change=language_changed, horizontal=True, label_visibility="collapsed",
         )
+with theme_col:
+    st.segmented_control(
+        "Theme / المظهر", ["light","dark"], key="theme_control",
+        default=st.session_state.theme,
+        format_func=lambda x: t["theme_light"] if x == "light" else t["theme_dark"],
+        on_change=theme_changed, label_visibility="collapsed",
+    )
 lang = st.session_state.language
 t = T[lang]
 rtl = lang == "ar"
 st.markdown(f'<div class="hl-rtl-marker {"rtl" if rtl else "ltr"}"></div>',unsafe_allow_html=True)
+if "theme" not in st.session_state:
+    st.session_state.theme = "light"
+if st.session_state.get("theme_control") is None:
+    st.session_state.theme_control = st.session_state.theme
+st.markdown(f'<div class="theme-marker theme-{st.session_state.theme}"></div>', unsafe_allow_html=True)
 
 is_results_step = st.session_state.page in ("loading","results","recommendations","error")
 with st.container():
@@ -674,82 +817,85 @@ if st.session_state.page == "input":
     invalid_signature = tuple((key, st.session_state[f"num_{key}"]) for key in invalid_keys)
     shake_key = invalid_keys[0] if invalid_keys and invalid_signature != st.session_state.get("last_invalid_signature",()) else None
     st.session_state.last_invalid_signature = invalid_signature
-    columns = st.columns(4)
     entered = 0
-    for i,(feature,key,minimum,maximum,step,unit) in enumerate(FEATURES_UI):
-        with columns[i%4]:
-            with st.container(border=True):
+    UI_ORDER = ["glucose","bp","insulin","bmi","skin","age","preg","pedigree"]
+    BY_KEY = {f[1]: f for f in FEATURES_UI}
+    with st.container():
+        st.markdown('<div class="hl-sheet-marker"></div>', unsafe_allow_html=True)
+        for i,(feature,key,minimum,maximum,step,unit) in enumerate([BY_KEY[k] for k in UI_ORDER]):
+            if i == 0:
+                st.markdown(f'<div class="hl-sec"><span><i></i>{t["sec_measure"]}</span><em>{t["sec_measure_n"]}</em></div>', unsafe_allow_html=True)
+            if i == 5:
+                st.markdown(f'<div class="hl-sec"><span><i></i>{t["sec_body"]}</span><em>{t["sec_body_n"]}</em></div>', unsafe_allow_html=True)
+            with st.container():
                 unit_display = "بالسنوات" if rtl and feature == "Age" else unit
-                missing = key in ("skin","insulin") and (
-                    st.toggle(t["unknown"],key="skin_missing" if key=="skin" else "insulin_missing")
-                    if hasattr(st,"toggle") else
-                    st.checkbox(t["unknown"],key="skin_missing" if key=="skin" else "insulin_missing")
-                )
-                st.markdown(f'<div class="hl-field-label">{FIELD_LABEL[lang][feature]}</div>',unsafe_allow_html=True)
-                if missing:
-                    st.markdown(f'<div class="hl-value" style="font-size:21px;color:var(--t3)">{t["not_available"]}</div>',unsafe_allow_html=True)
-                elif not st.session_state[f"touched_{key}"]:
-                    value_col,unit_col=st.columns([3,1],vertical_alignment="center")
-                    with value_col:
-                        st.markdown('<div class="hl-value" style="color:var(--ph)">–</div>',unsafe_allow_html=True)
-                    with unit_col:
-                        st.markdown(f'<div class="hl-unit">{unit_display}</div>',unsafe_allow_html=True)
-                else:
-                    value_col,unit_col=st.columns([3,1],vertical_alignment="center")
-                    with value_col:
-                        st.number_input(
-                            FIELD_LABEL[lang][feature],step=step,key=f"num_{key}",on_change=number_changed,args=(key,),
-                            label_visibility="collapsed",
-                        )
-                    with unit_col:
-                        st.markdown(f'<div class="hl-unit">{unit}</div>',unsafe_allow_html=True)
-                    if st.session_state.profile_animation:
-                        st.markdown(f'<span class="hl-fill" style="--i:{i}"></span>',unsafe_allow_html=True)
-                st.slider(
-                    FIELD_LABEL[lang][feature],min_value=minimum,max_value=maximum,
-                    value=st.session_state[key],step=step,key=key,
-                    disabled=bool(missing),label_visibility="collapsed",
-                    on_change=mark_field_touched,args=(key,),
-                )
-                entered_now = bool(st.session_state[f"touched_{key}"]) or bool(missing)
-                if entered_now: entered += 1
-                value = st.session_state[f"num_{key}"]
-                if not missing and key in invalid_keys:
-                    shake_marker = "hl-shake-marker" if key == shake_key else ""
-                    st.markdown(
-                        f'<div class="hl-invalid-marker {shake_marker}"></div><div class="hl-invalid-message"><span class="hl-error-dot">!</span><span>{minimum:g}–{maximum:g}</span></div>',
-                        unsafe_allow_html=True,
+            missing = key in ("skin","insulin") and (
+                st.toggle(t["unknown"],key="skin_missing" if key=="skin" else "insulin_missing")
+                if hasattr(st,"toggle") else
+                st.checkbox(t["unknown"],key="skin_missing" if key=="skin" else "insulin_missing")
+            )
+            st.markdown(f'<div class="hl-field-label">{FIELD_LABEL[lang][feature]}</div>',unsafe_allow_html=True)
+            if missing:
+                st.markdown(f'<div class="hl-value" style="font-size:21px;color:var(--t3)">{t["not_available"]}</div>',unsafe_allow_html=True)
+            elif not st.session_state[f"touched_{key}"]:
+                value_col,unit_col=st.columns([3,1],vertical_alignment="center")
+                with value_col:
+                    st.markdown('<div class="hl-value" style="color:var(--ph)">–</div>',unsafe_allow_html=True)
+                with unit_col:
+                    st.markdown(f'<div class="hl-unit">{unit_display}</div>',unsafe_allow_html=True)
+            else:
+                value_col,unit_col=st.columns([3,1],vertical_alignment="center")
+                with value_col:
+                    st.number_input(
+                        FIELD_LABEL[lang][feature],step=step,key=f"num_{key}",on_change=number_changed,args=(key,),
+                        label_visibility="collapsed",
                     )
-                else:
-                    st.markdown(
-                        f'<div style="display:flex;justify-content:space-between;color:var(--t3);font-size:12px"><span>{minimum:g}</span><span>{maximum:g}</span></div>',
-                        unsafe_allow_html=True,
-                    )
+                with unit_col:
+                    st.markdown(f'<div class="hl-unit">{unit}</div>',unsafe_allow_html=True)
+                if st.session_state.profile_animation:
+                    st.markdown(f'<span class="hl-fill" style="--i:{i}"></span>',unsafe_allow_html=True)
+            st.slider(
+                FIELD_LABEL[lang][feature],min_value=minimum,max_value=maximum,
+                value=st.session_state[key],step=step,key=key,
+                disabled=bool(missing),label_visibility="collapsed",
+                on_change=mark_field_touched,args=(key,),
+            )
+            entered_now = bool(st.session_state[f"touched_{key}"]) or bool(missing)
+            if entered_now: entered += 1
+            value = st.session_state[f"num_{key}"]
+            if not missing and key in invalid_keys:
+                shake_marker = "hl-shake-marker" if key == shake_key else ""
+                st.markdown(
+                    f'<div class="hl-invalid-marker {shake_marker}"></div><div class="hl-invalid-message"><span class="hl-error-dot">!</span><span>{minimum:g}–{maximum:g}</span></div>',
+                    unsafe_allow_html=True,
+                )
+            else:
+                st.markdown(
+                    f'<div style="display:flex;justify-content:space-between;color:var(--t3);font-size:12px"><span>{minimum:g}</span><span>{maximum:g}</span></div>',
+                    unsafe_allow_html=True,
+                )
     ready = entered == 8 and not invalid_keys
     status_text = (f"{entered} / 8 {t['ready']}" if ready else f"{entered} / 8 {t['entered']}") if rtl else (f"{entered} of 8 {t['ready']}" if ready else f"{entered} of 8 {t['entered']}")
     progress_class = "ready" if ready else ""
     progress = entered / 8 * 100
     with st.container():
         st.markdown('<div class="hl-bottom-marker"></div>',unsafe_allow_html=True)
-        profile_col,status_col,button_col = st.columns([2.2,1,1.5],vertical_alignment="center")
-        with profile_col:
-            st.markdown(f'<div class="status-label">{t["demo"]}</div>',unsafe_allow_html=True)
-            if hasattr(st,"segmented_control"):
-                st.segmented_control(t["demo"],profile_order,key="profile_choice",
-                    format_func=lambda x: PROFILE_LABELS[lang][x],on_change=apply_profile,
-                    label_visibility="collapsed")
-            else:
-                st.radio(t["demo"],profile_order,key="profile_choice",
-                    format_func=lambda x: PROFILE_LABELS[lang][x],on_change=apply_profile,
-                    horizontal=True,label_visibility="collapsed")
-        with status_col:
-            st.markdown(
-                f'<div class="hl-status {"ready" if ready else ""}">{status_text}</div><div class="hl-progress {progress_class}"><span style="width:{progress}%"></span></div>',
-                unsafe_allow_html=True,
-            )
-        with button_col:
-            analyze_clicked = st.button(t["analyze"],type="primary",use_container_width=True,
-                                        disabled=(not ready), key="analyze_btn")
+        st.markdown(f'<div class="status-label">{t["demo"]}</div>',unsafe_allow_html=True)
+        if hasattr(st,"segmented_control"):
+            st.segmented_control(t["demo"],profile_order,key="profile_choice",
+                format_func=lambda x: PROFILE_LABELS[lang][x],on_change=apply_profile,
+                label_visibility="collapsed")
+        else:
+            st.radio(t["demo"],profile_order,key="profile_choice",
+                format_func=lambda x: PROFILE_LABELS[lang][x],on_change=apply_profile,
+                horizontal=True,label_visibility="collapsed")
+    with st.container():
+        st.markdown('<div class="rs-marker"></div>'
+            f'<div class="rs"><div class="rs-ring" style="--p:{progress:g}%"><b>{entered}</b></div>'
+            f'<div class="rs-t"><b>{status_text}</b><span>{t["rs_ready"] if ready else t["rs_fill"]}</span></div></div>',
+            unsafe_allow_html=True)
+        analyze_clicked = st.button(t["analyze"],type="primary",disabled=(not ready),key="analyze_btn")
+
     if analyze_clicked:
         start_analysis(current_values())
     st.session_state.profile_animation = False
