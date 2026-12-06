@@ -828,7 +828,7 @@ if st.session_state.page == "input":
             if i == 5:
                 st.markdown(f'<div class="hl-sec"><span><i></i>{t["sec_body"]}</span><em>{t["sec_body_n"]}</em></div>', unsafe_allow_html=True)
             with st.container():
-                    unit_display = "بالسنوات" if rtl and feature == "Age" else unit
+                unit_display = "بالسنوات" if rtl and feature == "Age" else unit
                 missing = key in ("skin","insulin") and (
                     st.toggle(t["unknown"],key="skin_missing" if key=="skin" else "insulin_missing")
                     if hasattr(st,"toggle") else
