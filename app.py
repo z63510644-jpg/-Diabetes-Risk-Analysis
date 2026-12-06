@@ -286,6 +286,26 @@ div.stButton>button,[data-testid="stBaseButton-primary"],[data-testid="stBaseBut
   .hl-count{animation:hl-count-int 2s var(--count) 650ms forwards,hl-count-dec 800ms var(--count) 1850ms forwards}
   .hl-count::after{content:counter(ip) "." counter(dp) "%"}
 }
+
+/* LAPTOP / small laptop: 761px to 1279px */
+@media (min-width:761px) and (max-width:1279px){
+  [data-testid="stHorizontalBlock"]:has([data-testid="stVerticalBlockBorderWrapper"]){flex-wrap:wrap!important;gap:16px!important}
+  [data-testid="stHorizontalBlock"]:has([data-testid="stVerticalBlockBorderWrapper"])>[data-testid="stColumn"]{flex:1 1 calc(50% - 8px)!important;min-width:calc(50% - 8px)!important;width:calc(50% - 8px)!important}
+  [data-testid="stVerticalBlockBorderWrapper"]{height:auto!important;min-height:0!important;overflow:visible!important}
+  [data-testid="stVerticalBlockBorderWrapper"] [data-testid="stHorizontalBlock"]:has(.hl-value){flex-wrap:nowrap!important;gap:8px!important}
+  [data-testid="stVerticalBlockBorderWrapper"] [data-testid="stHorizontalBlock"]:has(.hl-value)>[data-testid="stColumn"]:first-child{flex:1 1 auto!important;min-width:0!important;width:auto!important}
+  [data-testid="stVerticalBlockBorderWrapper"] [data-testid="stHorizontalBlock"]:has(.hl-value)>[data-testid="stColumn"]:last-child{flex:0 0 auto!important;min-width:0!important;width:auto!important}
+  .hl-unit{white-space:nowrap;word-break:normal;overflow-wrap:normal}
+  .hl-value{height:auto;min-height:56px;font-size:48px;line-height:56px;white-space:nowrap}
+  .hl-result{height:auto!important;min-height:0!important;padding:32px!important;overflow:visible!important}
+  .hl-prob{font-size:clamp(96px,12vw,128px);white-space:nowrap}
+  .hl-meter{position:relative!important;inset:auto!important;margin-top:28px}
+  [data-testid="stHorizontalBlock"]:has(.hl-result){flex-wrap:wrap!important;gap:20px!important}
+  [data-testid="stHorizontalBlock"]:has(.hl-result)>[data-testid="stColumn"]{flex:1 1 100%!important;min-width:100%!important;width:100%!important}
+  [data-testid="stHorizontalBlock"]:has(.hl-brand){flex-wrap:nowrap!important}
+  .hl-chip{max-width:100%;overflow-wrap:anywhere}
+}
+@media (min-width:1440px){[data-testid="stMainBlockContainer"]{max-width:1296px!important;margin-inline:auto}}
 </style>
 """
 
