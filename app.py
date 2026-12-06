@@ -306,6 +306,37 @@ div.stButton>button,[data-testid="stBaseButton-primary"],[data-testid="stBaseBut
   .hl-chip{max-width:100%;overflow-wrap:anywhere}
 }
 @media (min-width:1440px){[data-testid="stMainBlockContainer"]{max-width:1296px!important;margin-inline:auto}}
+/* A. all widths: white box + duplicate slider value */
+[data-testid="stNumberInputContainer"],[data-testid="stNumberInput"] [data-baseweb="input"],[data-testid="stNumberInput"] [data-baseweb="base-input"]{background:transparent!important;border:0!important;box-shadow:none!important}
+[data-testid="stSliderThumbValue"]{display:none!important}
+[data-testid="stSlider"] [data-testid="stTickBarMin"],[data-testid="stSlider"] [data-testid="stTickBarMax"]{font-size:11px}
+
+@media (max-width:760px){
+  /* B. header + stepper rows */
+  [data-testid="stHorizontalBlock"]{flex-wrap:wrap!important;gap:12px!important}
+  [data-testid="stColumn"]{flex:1 1 100%!important;min-width:0!important;width:100%!important}
+  [data-testid="stHorizontalBlock"]:has(.hl-brand){flex-wrap:nowrap!important;gap:8px!important}
+  [data-testid="stHorizontalBlock"]:has(.hl-brand)>[data-testid="stColumn"]:first-child{flex:1 1 auto!important;width:auto!important}
+  [data-testid="stHorizontalBlock"]:has(.hl-brand)>[data-testid="stColumn"]:last-child{flex:0 0 132px!important;width:132px!important;min-width:132px!important}
+  [data-testid="stVerticalBlock"]:has(>.element-container .hl-stepper-marker) [data-testid="stHorizontalBlock"]{flex-wrap:nowrap!important;gap:4px!important}
+  [data-testid="stVerticalBlock"]:has(>.element-container .hl-stepper-marker) [data-testid="stColumn"]{flex:1 1 0!important;min-width:0!important;width:auto!important}
+  [data-testid="stVerticalBlock"]:has(>.element-container .hl-stepper-marker) [data-testid="stBaseButton"]{width:100%!important;padding:0 4px!important;font-size:13px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* C. field grid: 2 columns */
+  [data-testid="stHorizontalBlock"]:has([data-testid="stVerticalBlockBorderWrapper"]){flex-wrap:wrap!important;gap:12px!important}
+  [data-testid="stHorizontalBlock"]:has([data-testid="stVerticalBlockBorderWrapper"])>[data-testid="stColumn"]{flex:1 1 calc(50% - 6px)!important;min-width:calc(50% - 6px)!important;width:calc(50% - 6px)!important}
+  [data-testid="stVerticalBlockBorderWrapper"]{height:auto!important;min-height:0!important;overflow:visible!important;padding:14px!important}
+  /* D. value fits its card */
+  [data-testid="stNumberInput"]{height:auto!important}
+  [data-testid="stNumberInput"] input{font-size:30px!important;line-height:40px!important;height:40px!important;letter-spacing:-.03em!important;min-width:0}
+  .hl-value{font-size:30px!important;line-height:40px!important;height:40px!important;min-height:0!important}
+  .hl-value[style*="font-size:21px"]{font-size:15px!important}
+  .hl-field-label{font-size:13px;line-height:18px;overflow-wrap:break-word;word-break:normal;hyphens:auto}
+  .hl-unit{font-size:12px;white-space:nowrap}
+  /* E. unavailable toggle */
+  [data-testid="stToggle"] label,[data-testid="stToggle"] p{font-size:12px!important;line-height:16px!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important}
+  [data-testid="stVerticalBlockBorderWrapper"]:has([data-testid="stToggle"]){padding-top:44px!important}
+  [data-testid="stVerticalBlockBorderWrapper"]:has([data-testid="stToggle"]) [data-testid="stToggle"]{inset-block-start:12px!important;inset-inline-start:14px!important;inset-inline-end:auto!important;max-width:calc(100% - 28px)}
+}
 </style>
 """
 
